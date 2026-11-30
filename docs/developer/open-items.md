@@ -65,7 +65,7 @@ and unused names are gone.
 
 ## Virtual machines module
 
-`freedomnas-module-vm`: libvirt on Linux, QEMU with NVMM on FreeBSD (since 2026-11-25, through the module's `bin/freedomnas-qemu-vm`; vm-bhyve before). Machines come from
+`freedomnas-module-vm`: libvirt on Linux, QEMU with NVMM on FreeBSD (since 2026-11-25, through the module's `bin/freedomnas-qemu-vm`; vm-bhyve before). Published in the `dev` repositories of every edition since 2026-11-30 (repository renamed `freedomnas-vm`, like the other modules; package `freedomnas-module-vm`). Machines come from
 a neutral record, with the same hardware and identity on every edition, on raw
 zvols. The page lists them, with Summary, Hardware and Console; images are
 uploaded or fetched, and a machine starts from one once. The same Alpine guest saw

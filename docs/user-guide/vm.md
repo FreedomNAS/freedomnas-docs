@@ -4,12 +4,11 @@ Other operating systems running on the NAS, with the community module
 **Virtual machines** (package `freedomnas-module-vm`): libvirt with QEMU/KVM on
 Linux, QEMU with NVMM on FreeBSD. The page is at the Advanced level.
 
-!!! danger "Not published"
-    The module is not in any package repository, not even the `dev` one, and the
-    [Plugins page](plugins.md) does not offer it. It stays out until it is stable
-    and works fully, so that nobody trying it can harm their system. Until then
-    it is only for development: copy `modules/vm` and `profiles/vm` from the
-    `freedomnas-module-vm` git repository onto a test machine by hand.
+!!! danger "Development channel only"
+    The module is published in the `dev` package repositories of every edition,
+    so the [Plugins page](plugins.md) offers it on systems that follow `dev`. It
+    is not in the stable repositories yet: it stays out of them until it is
+    stable and works fully. Its source is the `freedomnas-vm` git repository.
 
 !!! warning "Still in development"
     Hardware cannot be edited yet, and there is no passthrough. Install images
