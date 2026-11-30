@@ -65,7 +65,7 @@ and unused names are gone.
 
 ## Virtual machines module
 
-`freedomnas-module-vm`: libvirt on Linux, QEMU with NVMM on FreeBSD (since 2026-11-25, through the module's `bin/freedomnas-qemu-vm`; vm-bhyve before). Published in the `dev` repositories of every edition since 2026-11-30 (repository renamed `freedomnas-vm`, like the other modules; package `freedomnas-module-vm`). Machines come from
+`freedomnas-module-vm`: QEMU on every edition through the module's `bin/freedomnas-qemu-vm`, with KVM on Linux (since 2026-11-30; libvirt before) and NVMM on FreeBSD (since 2026-11-25; vm-bhyve before). Published in the `dev` repositories of every edition since 2026-11-30 (repository renamed `freedomnas-vm`, like the other modules; package `freedomnas-module-vm`). Machines come from
 a neutral record, with the same hardware and identity on every edition, on raw
 zvols. The page lists them, with Summary, Hardware and Console; images are
 uploaded or fetched, and a machine starts from one once. The same Alpine guest saw
@@ -78,17 +78,14 @@ screen in the console, Shut down, and back up after the box restarts.
 
 | Item | Notes |
 |------|-------|
-| Publish the packages | On purpose, not before the module is stable and works fully: it is in no repository, `dev` included, and is copied by hand from git onto test machines. |
-| Linux run | Done on Artix with dinit only: libvirt installed and machine recreated by the reconciler, on a zvol and the bridge. Other editions untried, and Set up from the page untried on Linux. |
+| Publish the packages | In the `dev` repositories of every edition since 2026-11-30; not in the stable ones before the module is stable and works fully. |
+| Linux run | QEMU with KVM (2026-11-30): the script and the Gentoo profile's definition booted Alpine with OVMF on real hardware (Sarah's PC, no network card). Not tried yet on a Linux NAS: Set up from the page, taps on the bridge, the other editions' OVMF paths (taken from their packages' file lists). Machines that libvirt defined before stay in libvirt, unused. |
 | Shut down on Alpine | Shut down works on installed Debian (2026-11-05, clean poweroff in its journal). A live Alpine guest ignored it even with acpid and its button driver running, cause not found; the page shows Stopping… and offers Power off. |
-| libvirt group | Set up adds its account to `libvirt`; not run on Linux yet, and the group not confirmed on Void. |
 | Move between editions | FreeBSD to Artix done with Debian. Not done: Artix back to FreeBSD with the same guest, Windows guests. |
 | Interface name in the guest | The same slot was `enp0s5` on bhyve and `ens5` on KVM; not checked again with QEMU on FreeBSD. NetworkManager's automatic connection follows; a guest with a configuration tied to the name would lose its network. |
-| libvirt group after a move | The account in the record has no `libvirt` after a pool comes from FreeBSD, where the group does not exist, so its own `virsh` needs root. The page is not affected. |
 | Rest of the page | Editing a machine's hardware; the Passthrough, Options and Snapshots tabs. |
 | Install more systems | Debian's text installer works from the page; its graphical one drew but failed to write, and it took several tries, cause not looked at. Windows is untried and needs a second image for the virtio drivers. Accented keys in the console are not checked. |
 | NVMM packages | Published in pkg-15-dev since 2026-11-25: `freedomnas-nvmm` (port sysutils/freedomnas-nvmm, from the FreedomNAS/freebsd-nvmm tag) and `qemu-nox11` (port emulators/qemu with the NVMM patches, x86 targets only, with pixman and VNC), verified on box .200 (UEFI guest, VNC, NVMM). 0.2.0 (2026-11-30) adds the AMD SVM backend, verified on the ASUS AIO (Ryzen 7 3700U): Alpine and Devuan guests under QEMU. Every change to freebsd-nvmm needs a new tag and the port's distinfo. Systems installed before then have no `priority` in `FreedomNAS.conf`: add `priority: 10` by hand, or Set up can install FreeBSD's `qemu-nox11`, which has no NVMM. |
-| QEMU on Linux | Decided 2026-11-25: QEMU without libvirt on every edition, through `freedomnas-qemu-vm`. The Linux profiles still use libvirt. |
 | IOMMU passthrough | Devices given to a machine. |
 | Network on Linux when a machine starts | Measured on Artix: 0 of 200 pings to the NAS lost during a start; not measured on other editions or at a stop. |
 

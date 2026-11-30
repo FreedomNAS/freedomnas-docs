@@ -92,7 +92,12 @@ group for the administrator to join.
 
 ### `virtualization`
 
-KVM/QEMU virtual machines.
+QEMU virtual machines, without libvirt on any edition.
+
+On Linux the hypervisor is QEMU with KVM: the entry installs the
+distribution's QEMU and OVMF (the UEFI firmware), and the administrator
+joins `kvm`, which owns `/dev/kvm`. No service runs: the virtual machines
+module starts each machine's QEMU itself.
 
 On FreeBSD the hypervisor is QEMU with NVMM: the entry installs
 `qemu-nox11`, patched for NVMM, and `freedomnas-nvmm` (the kernel module,

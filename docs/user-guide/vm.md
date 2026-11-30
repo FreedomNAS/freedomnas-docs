@@ -1,8 +1,8 @@
 # Virtual machines
 
 Other operating systems running on the NAS, with the community module
-**Virtual machines** (package `freedomnas-module-vm`): libvirt with QEMU/KVM on
-Linux, QEMU with NVMM on FreeBSD. The page is at the Advanced level.
+**Virtual machines** (package `freedomnas-module-vm`): QEMU on every edition,
+with KVM on Linux and NVMM on FreeBSD. The page is at the Advanced level.
 
 !!! danger "Development channel only"
     The module is published in the `dev` package repositories of every edition,
@@ -16,18 +16,18 @@ Linux, QEMU with NVMM on FreeBSD. The page is at the Advanced level.
 
 ## Set up
 
-Choose the pool that keeps the machines and press **Set up**. On Debian, Arch and
-Artix the module's package has already brought the hypervisor (libvirt and QEMU,
-with your init's service on Artix); elsewhere Set up installs it. It creates the
+Choose the pool that keeps the machines and press **Set up**. The module's package
+has already brought QEMU and its UEFI firmware; Set up installs whatever is
+missing. It creates the
 `<pool>/vm` dataset. If the processor's
 virtualization is off, the page says so: turn on VT-x or AMD-V in the firmware
 settings.
 
-On Linux every administrator is in the `libvirt` group, to use `virsh`
-and virt-manager with their own login; no other account may be, because it
-gives root's power. Log out and back in first, also over SSH: a
-session keeps the groups it started with. The WebUI does not need this. On
-FreeBSD the group is `nvmm`, which owns `/dev/nvmm`.
+Every administrator joins the group that owns the accelerator: `kvm`
+(`/dev/kvm`) on Linux, `nvmm` (`/dev/nvmm`) on FreeBSD. No other account may,
+because it gives access to the hypervisor. Log out and back in first, also
+over SSH: a session keeps the groups it started with. The WebUI does not need
+this.
 
 ## Machines
 
