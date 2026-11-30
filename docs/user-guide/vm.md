@@ -11,8 +11,7 @@ with KVM on Linux and NVMM on FreeBSD. The page is at the Advanced level.
     stable and works fully. Its source is the `freedomnas-vm` git repository.
 
 !!! warning "Still in development"
-    Hardware cannot be edited yet, and there is no passthrough. Install images
-    have been tested on FreeBSD only; the console on FreeBSD and on Artix.
+    There is no passthrough yet. Windows guests have not been tested yet.
 
 ## Set up
 
@@ -32,7 +31,10 @@ this.
 ## Machines
 
 **New** asks for a name, processors, memory, a disk and a network. A disk is a
-sparse zvol, so it uses space only as the machine writes to it.
+sparse zvol, so it uses space only as the machine writes to it. It can also take
+an install image: the machine then starts from it at once, or, with **Customize
+the hardware before installing**, stays off with its **Hardware** tab open and a
+button that starts the installation once you are done.
 
 Select a machine for its **Summary** and **Hardware**:
 
@@ -48,12 +50,42 @@ systems ignore the request: use **Power off** then.
 
 A new machine with the name of a removed one uses its kept disks again.
 
+## Hardware
+
+The **Hardware** tab edits what the machine is made of, like virt-manager. Changes
+are kept while the page refreshes, until you press **Save** or **Undo changes**.
+
+| Part | Choices |
+|------|---------|
+| Processors and memory | Any number the NAS has |
+| Firmware | UEFI or BIOS |
+| Chipset | `pc` (i440FX) or `q35` |
+| Video | VGA or virtio |
+| Boot | From the disks, or from the CD drives first |
+| CD drives | Up to two, each with an install image or empty |
+| Disks | virtio or SATA (up to six), added, grown, or removed |
+| Networks | virtio or Intel e1000e, on any bridge, added or removed |
+
+A disk only grows. A disk taken out of a stopped machine can also be destroyed
+with its data; otherwise it stays on the pool. A running machine keeps its old
+hardware until it is off: the page shows that changes are pending, and the next
+**Start** uses them.
+
+Windows has no virtio drivers of its own: choose SATA and e1000e to install it
+without, or use the VirtIO drivers below.
+
 ## Install images
 
 **Install images** lists the `.iso` files on the pool, in `<pool>/vm/.iso`. Upload
 one from your computer, or give an address and the NAS fetches it itself, which is
-quicker for a large image. Windows also needs the virtio drivers while installing,
-and a second image cannot be attached yet.
+quicker for a large image.
+
+An image whose label is a Windows one is marked **(Windows)**. When it is chosen,
+the page offers the **VirtIO drivers**: it downloads the latest `virtio-win.iso`
+from Red Hat's Fedora people site (the only place it is published) and puts it in
+the second CD drive, so the Windows setup can load the drivers from there. The
+Windows image itself is never changed. An image in a machine's CD drive cannot be
+removed.
 
 On a stopped machine, choose an image and press **Start from image**. The image
 stays attached while the machine runs, also across restarts from inside the guest;
@@ -80,7 +112,8 @@ Disks are raw zvols on the pool, with no conversion.
 
 So a machine is rebuilt when its pool comes back on another edition. Keep in mind:
 
-- UEFI only: a system that needs a plain BIOS does not run here.
+- Every edition turns the same choices (firmware, chipset, buses, models) into the
+  same hardware, so a machine keeps them when it moves.
 - The firmware's boot entries stay behind, so the guest must also boot through
   the fallback path `\EFI\BOOT\BOOTX64.EFI`.
 - A few virtual chipset details still differ, and Windows may notice.
