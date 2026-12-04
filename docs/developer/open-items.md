@@ -16,7 +16,7 @@ history of each repository.
 | Unmodified dev image test | Boot the newest dev Debian image, unmodified, against a data pool with apps; expected: 0 failures. |
 | Supervisor apart from cron | Verified in VMs on Debian, FreeBSD and Artix with dinit, on UEFI. Not tested on OpenRC, runit, s6 or the test box. |
 | Cancelled image builds | Cancelling an image build job can leave its root processes running on the self-hosted runner, which then keeps other jobs waiting. `ci/stop-leftovers.sh` cleans up only when the next job starts, so a way to end the build with its job is still needed. |
-| fnas-cli: commands that change things | The first version (2026-12-04) has the login shell, `!shell`, the local socket and the commands that show things ([Command Line](../user-guide/cli.md)). Next: commands that change things, section by section (datasets, snapshots, shares, services, users), each through the same API route as the WebUI. Not yet tested on FreeBSD (`LOCAL_PEERCRED`) nor on the test box. |
+| fnas-cli on the test box | fnas-cli (2026-12-04) makes its commands from the API's OpenAPI schema, modules' routes included ([Commands from the API](cli-commands.md)); verified in QEMU on Debian and FreeBSD dev images, with the proxy module. Not yet on the test box, nor with the containers and vm modules installed. Routes take an untyped JSON body, so `help` cannot list a route's `key=value` fields: typed request models would let it. |
 | Test box on packages again | The test box runs dev trees copied over the installed packages. The next `pacman -Syu` there needs `--overwrite '/usr/lib/freedomnas/*'`. |
 
 ## Found by the codebase check (2026-11-01)

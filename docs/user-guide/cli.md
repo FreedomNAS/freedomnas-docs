@@ -17,31 +17,68 @@ No password is asked again: the system already knows who logged in.
 
 ## Commands
 
-Type `help` for the list, `help <section>` for one section. Tab completes
-section and command names. Every command takes `--json`, which prints the
-API's own answer instead of a table.
+The commands are not written into fnas-cli: they are the WebUI's API. When
+it starts, fnas-cli reads the API's description (its OpenAPI schema) and
+makes a command of every route, the routes of the installed modules
+included. A module that adds a page to the WebUI adds its commands here
+too, with nothing to install or configure.
 
-| Command | What it shows |
-|---------|---------------|
-| `system info` | Host name, edition, version, init system, uptime |
-| `system health` | The state of every FreedomNAS module, as the Dashboard shows it |
-| `system boot` | Boot state and automatic rollback |
-| `pool list` | ZFS pools with size, use and health |
-| `pool status POOL` | One pool's state, scrub or resilver, and its devices with their errors |
-| `dataset list [POOL\|DATASET]` | Datasets, all of them or under one pool or dataset |
-| `snapshot list [POOL\|DATASET]` | Snapshots, all of them or of one pool or dataset |
-| `share list` | SMB and NFS shares |
-| `user list` | The accounts FreedomNAS manages |
-| `user me` (or `whoami`) | The account you are logged in as |
-| `service list` | Services, running or not, and whether they start at boot |
-| `network list` | Network interfaces with their state, addresses and saved settings |
-| `disk list` | Disks and their SMART health |
-| `update status` | Pending updates |
-| `module list` | Installed and available modules |
+A command is a **section** — the part of the API it belongs to — and the
+name of what it does:
 
-This first version only **shows** things. Commands that change something
-(create a dataset, add a share, start a service) come section by section.
-Until then the WebUI or the shell does it.
+```
+fnas sarah@nas> storage pool-status tank
+fnas sarah@nas> users set-admin carla admin=true
+fnas sarah@nas> services action smbd restart
+fnas sarah@nas> containers action jellyfin stop
+```
+
+| Typed | What it does |
+|-------|--------------|
+| `help` | The shortcuts below, the sections, and how arguments work |
+| `help storage` | Every command of one section, with what it needs |
+| `help pool status` | One command in full: its API route and its description |
+| Tab | Completes sections, commands and shortcuts |
+
+### Arguments
+
+- Values in CAPITALS in `help` go in order, without names:
+  `storage pool-status tank`, `users delete carla`.
+- Anything else is `key=value`: `storage create-dataset parent=tank name=media`.
+  `true`/`false` and numbers are understood as such, a JSON list as a list,
+  and a key given twice becomes a list (`groups=sudo groups=users`).
+  Quote a value with spaces: `comment="Family photos"`.
+- `--json` prints the API's own answer instead of a table.
+
+### Changes ask first
+
+Deleting something (every `DELETE` route) and a few other changes (reboot,
+shutdown, exporting a pool, importing a configuration) show what they are
+about to do and ask *Go ahead? [y/N]*. `--yes` skips the question. Without a
+terminal to ask on, they are refused unless `--yes` is given.
+
+### Shortcuts
+
+The most used commands also have short names:
+
+| Shortcut | Command | What it shows |
+|----------|---------|---------------|
+| `pool list` | `storage list-pools` | ZFS pools with size, use and health |
+| `pool status POOL` | `storage pool-status` | One pool's state, scrub or resilver, and its devices with their errors |
+| `dataset list [POOL\|DATASET]` | `storage list-datasets` | Datasets, all of them or under one pool or dataset |
+| `snapshot list [POOL\|DATASET]` | `storage list-snapshots` | Snapshots, all of them or of one pool or dataset |
+| `disk list` | `storage list-disks` | Disks and their SMART health |
+| `smb list`, `nfs list` | `shares list-smb`, `shares list-nfs` | Shares |
+| `user list` | `users list` | The accounts FreedomNAS manages |
+| `user me`, `whoami` | `account me` | The account you are logged in as |
+| `service list` | `services list` | Services, running or not, and whether they start at boot |
+| `service NAME ACTION` | `services action` | Start, stop, restart, enable or disable a service |
+| `network list` | `network list-interfaces` | Network interfaces with their state and addresses |
+| `system boot` | `system boot-status` | Boot state and automatic rollback |
+| `update status` | `updates status` | Pending updates |
+| `module list` | `plugins plugins` | Installed and available modules |
+
+`system info` and `system health` need no shortcut: that is already their name.
 
 ## The shell is one command away
 
@@ -86,7 +123,9 @@ commands answer *The FreedomNAS WebUI is not answering*. The prompt and
 
 fnas-cli is a client of the WebUI's API, so every command goes through the
 same checks and records the same things as the button that does it on a
-page. It talks to the WebUI through a Unix socket in the system's run
+page. How each route becomes a command, and how a route (or a module's)
+chooses its shortcuts and its table, is in
+[Commands from the API](../developer/cli-commands.md). It talks to the WebUI through a Unix socket in the system's run
 directory (`/run/freedomnas/api.sock`, `/var/run/freedomnas/api.sock` on
 FreeBSD) instead of the network port. On that socket the kernel tells the
 WebUI which account opened the connection, so no password travels and none

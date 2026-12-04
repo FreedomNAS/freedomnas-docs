@@ -128,6 +128,7 @@ nav:
     - Packaging: developer/packaging.md
     - ZFS Best Practices: developer/zfs.md
     - WebUI Development: developer/webui.md
+    - Commands from the API (fnas-cli): developer/cli-commands.md
     - Frontend JS Modules: developer/frontend.md
     - Git & GitHub: developer/git.md
     - AI Assistant Constraints: developer/ai-constraints.md
