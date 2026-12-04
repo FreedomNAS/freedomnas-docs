@@ -82,6 +82,11 @@ The account, its files and its shares stay as they are. You cannot take
 your own role — another administrator has to — and the last administrator
 always keeps it, so the system is never left without one.
 
+An administrator logs in over SSH or on the console to
+[fnas-cli](cli.md), FreedomNAS's command line, where `!shell` opens the
+system's shell; an account that stops being an administrator gets the
+system's shell back. An administrator who chose another shell keeps it.
+
 Users that arrive from a data pool (a pool import, or a configuration
 shared with another edition) never become administrators by themselves:
 this is how one is made, deliberately.

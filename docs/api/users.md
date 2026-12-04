@@ -130,8 +130,12 @@ The edition's administrator group (`users.sudo_group`) and the groups
 administrators get with it (`admin_groups_present`: `docker`, `libvirt`) are added
 with `users.add_to_group` or taken with `users.remove_from_group`, only
 those the account does (not) have yet (`users.list_groups`); the
-configuration entry gets `admin`, its `groups` without those. Answers
-`{"username", "admin"}`.
+configuration entry gets `admin`, its `groups` without those. The login
+shell follows (`freedomnas.loginshell`): fnas-cli for a new administrator
+whose shell is the edition's own, the edition's shell back for one whose
+shell was fnas-cli; a shell change that fails is logged, not answered.
+Creating an account in the administrator group (`POST /api/users/`, the setup
+wizard) sets it the same way. Answers `{"username", "admin"}`.
 
 | Status | When |
 |--------|------|

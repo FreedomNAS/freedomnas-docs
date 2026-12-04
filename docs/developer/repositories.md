@@ -126,6 +126,7 @@ its own docstring, as of 2026-10-31; the files say more.
 | `groupshares.py` | 263 | Shares used by a group of accounts. |
 | `grow.py` | 83 | Growing the root pool to the disk it was flashed onto. |
 | `keymgmt.py` | 594 | FreedomNAS ZFS Encryption Key Management |
+| `loginshell.py` | 67 | The login shell of FreedomNAS's accounts: fnas-cli for administrators, the edition's shell for the rest. |
 | `module_loader.py` | 158 | FreedomNAS Module Loader — manifest-driven discovery and registration. |
 | `monitoring.py` | 79 | Read-only views of what ZFS is doing: the event log, per-vdev I/O and the ARC. |
 | `netconfig.py` | 321 | How one network interface gets its addresses: IPv4 by DHCP or static, IPv6 automatic, static or off, DNS servers and search domains, MTU. |
@@ -137,7 +138,7 @@ its own docstring, as of 2026-10-31; the files say more.
 | `pool_import.py` | 591 | Bringing in a pool that already exists: another FreedomNAS's data pool, or a pool some other system made. |
 | `pool_removal.py` | 82 | Exporting and destroying a pool from the Pools tab. |
 | `pools.py` | 242 | Pool composition: the devices that are not where the data lives. |
-| `reconcile.py` | 1416 | FreedomNAS Reconciliation Engine |
+| `reconcile.py` | 1453 | FreedomNAS Reconciliation Engine |
 | `replication.py` | 323 | Local ZFS replication: zfs send \| zfs receive between pools of this system, or into and out of a stream file. |
 | `restoring.py` | 130 | The restore lock: while a restored or reinitialized configuration is being applied, `<state>/restoring.json` exists and the WebUI serves only the page that follows it. |
 | `shadow.py` | 925 | The configuration's two kinds of `.freedomnas` dataset. |
@@ -202,7 +203,7 @@ OS-specific file content remains in its Python — see
 
 | File | Lines | Purpose |
 |------|-------|---------|
-| `api/deps.py` | 245 | Shared FastAPI dependencies: engine singleton, config singleton, PAM auth. |
+| `api/deps.py` | 266 | Shared FastAPI dependencies: engine singleton, config singleton, PAM auth. |
 | `api/main.py` | 331 | FreedomNAS WebUI — FastAPI application entry point. |
 | `api/module_discovery.py` | 161 | Discovery for community modules' WebUI integration. |
 | `api/restart.py` | 71 | Restarting the WebUI after FreedomNAS itself was updated. |
@@ -212,13 +213,18 @@ OS-specific file content remains in its Python — see
 | `api/routes/plugins.py` | 252 | /api/plugins/* — community modules installed from the edition's package repository. |
 | `api/routes/restore.py` | 67 | /api/restore/* — the restore page's two calls, open without signing in: while a restore runs the accounts may not have their passwords yet. |
 | `api/routes/services.py` | 106 | /api/services/* — the system's services, through the init profile. |
-| `api/routes/setup.py` | 329 | /api/setup/* — first-run wizard (spec §7.2). |
+| `api/routes/setup.py` | 332 | /api/setup/* — first-run wizard (spec §7.2). |
 | `api/routes/shares.py` | 350 | /api/shares/* — SMB and NFS share management. |
 | `api/routes/storage.py` | 1707 | /api/storage/* — ZFS pool, dataset and snapshot management. |
 | `api/routes/system.py` | 414 | /api/system/* — system identity, status, and power management. |
 | `api/routes/updates.py` | 142 | /api/updates/* — update management via Topgrade. |
-| `api/routes/users.py` | 293 | /api/users/* — OS user management. |
-| `api/serve.py` | 178 | The WebUI's listener: one port for https:// and for the plain http:// a browser tries first. |
+| `api/routes/users.py` | 347 | /api/users/* — OS user management. |
+| `api/serve.py` | 277 | The WebUI's listener: one port for https:// and for the plain http:// a browser tries first, and the local socket for fnas-cli. |
+| `cli/__main__.py` | 203 | fnas-cli: interactive prompt, one command, or the system's shell for `-c` and sessions without a terminal. |
+| `cli/client.py` | 76 | Requests to the WebUI's API over its local Unix socket. |
+| `cli/commands.py` | 371 | What fnas-cli can do: each command is one API request and a way to print its answer. |
+| `cli/shell.py` | 51 | The edition's own shell, behind fnas-cli. |
+| `bin/fnas-cli` | 19 | Launcher, linked into the system's bin directory; opens `/bin/sh` if fnas-cli cannot even be imported. |
 | `websocket/terminal.py` | 306 | /ws/updates/terminal — WebSocket endpoint that streams topgrade output. |
 
 **Tests** (`python3 -m pytest tests/`, needs `fastapi`, `uvicorn`, `websockets`
@@ -231,6 +237,7 @@ push to `dev` and `main`):
 | `tests/conftest.py` | The WebUI, served for real by uvicorn, in front of a recording engine and a fake PAM. |
 | `tests/test_account.py` | /api/account/* — what every account sees and does for itself, administrator or not. |
 | `tests/test_auth.py` | Authentication (PAM), authorisation (the admin group) and the first-run guard. |
+| `tests/test_cli.py` | fnas-cli: the local socket, who the kernel says is asking, and the shell behind the CLI. |
 | `tests/test_datasets.py` | /api/storage/datasets* — create, move, rename and destroy datasets, and keep the shares and snapshot policies that depend on them in step. |
 | `tests/test_disks.py` | /api/storage/disks/* — disk health from SMART, and self-tests. |
 | `tests/test_module_discovery.py` | Community modules: which ones get mounted, and which are skipped without breaking the rest. |

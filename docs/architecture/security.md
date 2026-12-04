@@ -240,6 +240,18 @@ trust on those devices, which is why it is per NAS and never shared. An
 installation from before TLS existed keeps serving plain HTTP rather than
 refusing to start; it gains TLS as soon as the certificate is there.
 
+## Local Socket (fnas-cli)
+
+The WebUI also listens on `<run_dir>/api.sock`, mode `0666`, for
+[fnas-cli](../user-guide/cli.md). No password is sent there: the kernel gives
+the uid of the connecting process (`SO_PEERCRED` / `LOCAL_PEERCRED`), which
+only a process running as that account can present, and the WebUI applies the
+same administrator check as for a signed-in browser. The uid travels in the
+request's ASGI scope (`freedomnas.peer_uid`), set only by the socket's own
+connection handler, so no header and nothing sent to the port can claim it.
+Anyone on the machine can connect; what they may do is decided by who they
+are, as on the port. See [Authentication](../api/authentication.md#local-socket-fnas-cli).
+
 ## WebSocket Terminal
 
 Browsers cannot set an `Authorization` header on a WebSocket, so
@@ -261,7 +273,7 @@ shows Topgrade output — it cannot be used as an interactive shell. See
 | Password exposure in logs/ps | `execute_with_stdin()` for all password operations |
 | Config file reading by non-root | `0o600` permissions on `config.yaml` |
 | Encrypted pool key exposure | Two independently-wrapped keyslots (scrypt + AES-256-GCM), on the boot device and as a property of the pool; raw key only ever touches a transient `0600` tmpfs file, shredded immediately after use |
-| Unauthorized API access | HTTP Basic Auth via PAM on all non-exempt routes; administrator group required; first-frame auth on the updates WebSocket |
+| Unauthorized API access | HTTP Basic Auth via PAM on all non-exempt routes; administrator group required; first-frame auth on the updates WebSocket; on the local socket the kernel's peer uid instead of a password, with the same administrator check |
 | Browser-cached credentials (CSRF) | 401 announces `WWW-Authenticate: FreedomNAS`, which no browser answers with its own dialog, so credentials never enter the browser's automatic auth cache and only the page's JavaScript sends them |
 | OS command hardcoding | All commands in JSON profiles — no commands in Python |
 | XSS via Jinja2 | Jinja2 auto-escaping enabled (default) |

@@ -61,6 +61,27 @@ API clients are unaffected: `curl -u` and most HTTP libraries send the
 waits for a `Basic` challenge before sending credentials has to be told to send
 them preemptively.
 
+## Local socket (fnas-cli)
+
+Besides its port, the WebUI answers on a Unix socket in the edition's run
+directory: `<paths.run_dir>/api.sock` (`/run/freedomnas/api.sock`,
+`/var/run/freedomnas/api.sock` on FreeBSD), mode `0666`. It is the way
+[fnas-cli](../user-guide/cli.md) reaches the API.
+
+A request on the socket carries no `Authorization` header. The kernel reports
+the uid of the process that opened the connection (`SO_PEERCRED` on Linux,
+`LOCAL_PEERCRED` on FreeBSD); `api/serve.py` puts it in the request's scope
+as `freedomnas.peer_uid`, and `deps.local_account()` turns it into the account
+name. From there the checks are the ones above: an administrator gets
+through, any other account gets `403` outside `/api/account/*`, a uid with no
+account `401`. The temporary-password check does not apply: that account has
+already logged in to the system.
+
+Only the socket sets `freedomnas.peer_uid`: it is not a header and nothing a
+client sends over the port can put it there. Without a run directory the
+WebUI starts without the socket and logs a warning; `--socket PATH` on
+`python3 -m api.serve` puts it elsewhere.
+
 ## First-Run Guard
 
 Before the system is initialized (`config.is_initialized() == False`), all

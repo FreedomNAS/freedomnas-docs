@@ -7,7 +7,7 @@
 │  Image Builder (offline, CI) → flash → USER           │
 ├──────────────┬───────────────────────┬───────────────┤
 │  Installer   │        WebUI          │   fnas-cli    │
-│(profile-driven)│    (FastAPI)        │  (deferred)   │
+│(profile-driven)│    (FastAPI)        │(WebUI's API)  │
 ├──────────────┴───────────────────────┴───────────────┤
 │                   CORE LIBRARY                       │
 │  ┌──────────┬──────────┬────────────┬─────────────┐  │
@@ -78,7 +78,7 @@ Three interfaces reach FreedomNAS:
 |-----------|-----------|---------|
 | **WebUI** | FastAPI + Jinja2 + vanilla JS | Daily management via browser |
 | **Installer** | Python + `dialog` TUI, profile-driven — clean install or in-place | Full system provisioning |
-| **fnas-cli** | Python CLI (deferred) | Terminal management |
+| **fnas-cli** | Python CLI, a client of the WebUI's API on its local Unix socket | Administrators' login shell over SSH and on the console; `!shell` opens the system's shell — see [Command Line](../user-guide/cli.md) |
 
 All three communicate with the core library — never directly with the OS.
 

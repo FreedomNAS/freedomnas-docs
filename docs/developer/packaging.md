@@ -8,7 +8,7 @@ same checkouts, plus a kernel for the Arch, Artix and Debian editions.
 | `freedomnas-profiles` | the JSON profiles and shared assets | `<root>/profiles` |
 | `freedomnas-core` | engine, config, reconciler, CLI | `<root>/core/freedomnas`, on `sys.path` through `freedomnas-core.pth` |
 | `freedomnas-docs` | this documentation, built for offline reading | `<root>/docs` |
-| `freedomnas-webui` | FastAPI app, frontend, `VERSION` | `<root>/webui` |
+| `freedomnas-webui` | FastAPI app, frontend, `cli/`, `VERSION`; `bin/fnas-cli`, linked as `fnas-cli` in the system's bin directory (`/usr/bin`, `/usr/local/bin` on FreeBSD) — the path the profile's `users.cli_shell` names | `<root>/webui` |
 | `freedomnas-installer` | the profile-driven installer | `<root>/installer` |
 
 `<root>` is `paths.install_root` in the edition's OS profile:
