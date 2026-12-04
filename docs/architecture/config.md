@@ -405,7 +405,7 @@ class ConfigurationManager:
   and turns into `admin: true`, so a file written on Debian (`sudo`) reads
   the same on Gentoo (`wheel`). An administrator's `groups` also lose the
   groups that come with the role (`admin_groups` of every package category,
-  `known_reserved_groups()`: `docker`, `libvirt`)
+  `known_reserved_groups()`: `docker`, `kvm`)
 - Every save stamps `system.saved_at` (UTC)
 - Validation runs on both load and save; raises `ConfigurationException` on
   type or structure errors

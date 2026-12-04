@@ -175,7 +175,7 @@ nothing left to install.
 |--------|--------|-------------|------|--------|---------|
 | containers | `docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin` | `docker`, `docker-compose`, `containerd` | `docker`, `docker-compose`, `containerd` | `app-containers/docker`, `docker-cli`, `containerd`, `docker-compose` | `appjail`, `py*-director`, `dnsmasq` |
 | proxy | `caddy`, `lego` | `caddy`, `lego` (`caddy-bin`, `lego-bin` provide them) | `caddy`, `libcap-progs`, `lego` | `>=www-servers/caddy-2.11`, `app-crypt/lego` | `caddy`, `lego` |
-| vm | `libvirt-daemon-system`, `libvirt-clients`, `qemu-system-x86`, `qemu-utils`, `ovmf`, `dnsmasq-base` | `qemu-base`, `libvirt`, `edk2-ovmf`, `dnsmasq` | — | — | — |
+| vm | `qemu-system-x86`, `ovmf` | `qemu-base`, `edk2-ovmf` | `qemu-system-amd64`, `edk2-ovmf` | `app-emulation/qemu`, `sys-firmware/edk2-bin` | `qemu-nox11`, `freedomnas-nvmm` |
 
 - **Debian:** `docker-ce` is only in Docker's own repository. The installer
   adds it with FreedomNAS's (`repositories.core` of `installer-debian.json`),
@@ -184,10 +184,11 @@ nothing left to install.
   the installer and the module write; Docker's key is pinned in
   `checksums/docker-key.sha256` of freedomnas-debian-repo).
 - **Artix:** the service scripts are a package per init (`docker-openrc`,
-  `caddy-dinit`, `libvirt-runit`…), so each module's PKGBUILD is split:
+  `caddy-dinit`…), so each module's PKGBUILD is split:
   `freedomnas-module-<id>` for Arch, and `freedomnas-module-<id>-openrc`,
-  `-dinit`, `-runit` (and `-s6` for vm) for Artix, each depending on its
-  init's packages and providing and conflicting with the plain one.
+  `-dinit`, `-runit` for Artix, each depending on its init's packages and
+  providing and conflicting with the plain one. The vm module needs no
+  service, so it is one package for Arch and Artix alike.
   All of it is in `os-artix.json`: under `by_init`, each init's
   `module_search` and `module_installed` keep its own variant of each module
   (and a plain package only for a module without one), and its

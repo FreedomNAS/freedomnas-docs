@@ -156,7 +156,7 @@ caller. Wrong password gives 401, right password without the group gives 403.
 
 ### Groups that give root's power
 
-`docker` (the daemon's socket) and `libvirt` (the hypervisor) let their
+`docker` (the daemon's socket) and `kvm` (the hypervisor's device) let their
 members do anything root can. They are the `admin_groups` of the containers
 and virtualization package categories, and only administrators are in them:
 
@@ -169,7 +169,7 @@ and virtualization package categories, and only administrators are in them:
   administrator out of them, with a warning in the log. Accounts that are
   not in the configuration (a CI runner's own user) are left alone;
 - the virtual machines module puts the administrator who set it up in
-  `libvirt` at once, and nobody else.
+  its `access_group` (`kvm` on Linux) at once, and nobody else.
 
 The one exception is `/api/account/*`, what an account sees and does for
 itself (`authenticate_account()`: PAM only): its own details, the shares it
