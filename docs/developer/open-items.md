@@ -5,7 +5,7 @@ finished, things done but not yet tested where they matter, known limitations,
 and ideas not started. Finished work is not listed here; it is in the git
 history of each repository.
 
-*Last reviewed: 2026-12-04.*
+*Last reviewed: 2026-12-08.* Features are frozen until 1.0: only the release blockers are worked on; containers and proxy are part of 1.0, the VM module is not.
 
 ## Next up
 
@@ -61,7 +61,6 @@ and unused names are gone.
 | FreeBSD side of the move hook | The Nextcloud move hook (`freedomnas-move.sh`) was not tested live moving an app from Linux to FreeBSD. |
 | AppJail log datasets | Removing an app on FreeBSD leaves its AppJail log datasets behind. |
 | Nextcloud shares | The group shares Nextcloud mounts are chosen at install; a share created later needs a reinstall on kept data. |
-| Module release tags | `freedomnas-containers` and `freedomnas-proxy` have no `v0.1.0` tag yet, so `main` builds and the overlay auto-bump skip them. |
 | Plugins page | Live install/remove from the Plugins page untested on Debian, Void, Gentoo and FreeBSD. Removing a module leaves `modules/<id>/__pycache__`; the banner says "FreedomNAS was updated." also after a module install. |
 
 ## Virtual machines module
