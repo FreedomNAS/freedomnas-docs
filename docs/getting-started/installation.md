@@ -150,6 +150,12 @@ console, where `freedomnas-install` starts by itself, and on the serial
 console; the network comes up over DHCP. The system runs from the read-only
 ISO, with `/tmp` and `/var` in memory.
 
+Realtek 2.5 and 5 Gbit cards (RTL8125, RTL8126, RTL8127) have no driver in
+FreeBSD's base system: the live ISO and every FreeBSD install carry
+`realtek-rge-kmod` and load its `rge(4)` driver at boot (`if_rge_load` in
+`loader.conf`). FreeBSD marks that port experimental. The Linux editions need
+nothing: the kernel's `r8169` driver covers these cards.
+
 For machines that cannot take a flashed image, it is the way to install the
 FreeBSD edition. Every run of build-images publishes it in the `images-<n>`
 release, next to the Linux live ISO and the images, and the FreeBSD image is
