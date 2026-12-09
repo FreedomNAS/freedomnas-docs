@@ -48,7 +48,7 @@ usually shipped in the module's own repo/`.deb` rather than this one.
 {
   "os_name":     "Debian",
   "os_family":   "linux",
-  "os_version":  "12+",
+  "os_version":  "13+",
   "init_system": "systemd",   ← fallback if runtime detection fails
 
   "packages":   { ... },
