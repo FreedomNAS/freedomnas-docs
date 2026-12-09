@@ -64,9 +64,9 @@ Write a new Topgrade configuration.
 ```toml
 [misc]
 assume_yes = true
-no_retry = true
+ask_retry = false
 run_in_tmux = false
-skip_notify = true
+notify_end = "never"
 only = ["system", "containers", "firmware"]
 ```
 
@@ -124,12 +124,18 @@ the whole run: on Arch and Artix an unconfigured system ended at
 `` Command failed: `/usr/bin/sudo /usr/bin/pacman -Syu` ``. The flag holds
 whether or not `topgrade.toml` has been written yet.
 
-It also passes `--no-self-update`. Topgrade's self-update is a step like
+It also passes `--disable self_update` (topgrade 18 removed
+`--no-self-update`; the new form works on 17 too). Topgrade's self-update is a step like
 the others, so the `only` list of `topgrade.toml` already leaves it out; the
 flag keeps it out when that file is missing or rejected (topgrade then falls
 back to its defaults, self-update included), and for a release binary that
 was built with the feature. On the packages FreedomNAS installs, built
 without it, the flag changes nothing.
+
+topgrade 18 also removed `no_retry` and `skip_notify`, which FreedomNAS
+wrote until December 2026, and it rejects a whole file with an unknown key.
+The WebSocket handler therefore rewrites `topgrade.toml` from the saved
+steps not only when it is missing but also when it still has one of them.
 
 On Debian, `run_topgrade` also sets `DEBIAN_FRONTEND=noninteractive`, and
 `/etc/sudoers.d/freedomnas-debconf`, installed by the `freedomnas-profiles`

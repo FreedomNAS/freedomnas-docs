@@ -139,15 +139,16 @@ on FreeBSD):
 ```toml
 [misc]
 assume_yes = true
-no_retry = true
+ask_retry = false
 run_in_tmux = false
-skip_notify = true
+notify_end = "never"
 only = ["system", "containers", "firmware"]
 ```
 
 Gentoo appends its own section, because Portage's default flags would stop
 at a prompt. If nobody has saved a configuration yet, the first update run
-writes one with all three steps.
+writes one with all three steps. A file written by an older FreedomNAS,
+which topgrade 18 refuses, is rewritten the same way before the update.
 
 ## Arch and Artix machines installed before November 2026
 
