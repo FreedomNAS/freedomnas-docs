@@ -3,35 +3,39 @@
 ## Repositories
 
 ```
-codeberg.org/FreedomNAS/
+github.com/FreedomNAS/
 ├── freedomnas-core          Engine + Config + Reconciler + Orchestrator + Modules
 ├── freedomnas-profiles      JSON translation profiles (OS + init + installer + packages)
 ├── freedomnas-installer     Profile-driven installer (clean + in-place)
-├── freedomnas-image-builder Pre-built OS images (primary install path) + live installer ISO
-├── freedomnas-webui         FastAPI WebUI + Jinja2 frontend
+├── freedomnas-builder       Pre-built OS images (primary install path) + live installer ISO
+├── freedomnas-webui         FastAPI WebUI + Jinja2 frontend + fnas-cli
 ├── freedomnas-overlay       Gentoo ebuilds (app-nas category)
 ├── freedomnas-docs          This documentation site
 ├── freedomnas.github.io     Public project website (static HTML + CSS), at freedomnas.github.io
 ├── freedomnas-deb           .deb packages, a signed APT repository in its GitHub releases
 ├── freedomnas-arch          Arch/Artix PKGBUILDs and the scripts that publish them to its GitHub releases
-├── linux-freedomnas         Arch/Artix kernel with the OpenZFS modules built in
+├── linux-freedomnas         Arch/Artix/Debian kernel with the OpenZFS modules built in
 ├── freedomnas-void          FreedomNAS packages for Void, OpenZFS modules for Void's own kernel and the Samba configuration, a signed xbps repository in its GitHub releases
-├── freedomnas-freebsd       FreeBSD pkg repository (built with pkg create, signed catalogue)
+├── freedomnas-freebsd       FreeBSD pkg repository (built with pkg create, signed catalogue) and the FreeBSD ports
 ├── freedomnas-module-template Starting point for a community module
 ├── freedomnas-containers    Containers community module (package freedomnas-module-containers)
 ├── freedomnas-proxy         Reverse proxy community module, Caddy (package freedomnas-module-proxy)
 ├── freedomnas-vm            Virtual machines community module, QEMU with KVM or NVMM (package freedomnas-module-vm)
+├── freebsd-nvmm             NVMM hypervisor ported to FreeBSD as a kernel module, libnvmm, nvmmctl and the QEMU patches
+├── freedomnas-image         Showcase: the images' release downloads, filled by build-images
 ├── freedomnas-specs         Specifications and plans (private)
 ├── pihole-ftl-freebsd       Fork of Pi-hole FTL where the FreeBSD patches are made
 └── pihole-core-freebsd      Fork of Pi-hole's core scripts, the same
 
-codeberg.org/sarahmeow86/
+github.com/sarahmeow86/
 ├── zfs-dinit                ZFS services for dinit, runit and s6 on Artix (checked out as artix-zfs)
 └── zfs-openrc               ZFS services for OpenRC on Artix
-
-github.com/FreedomNAS/
-└── freedomnas-image         Showcase: the images' release downloads, filled by build-images
 ```
+
+Every repository lives on GitHub; Codeberg, where the project started, is
+no longer used (see [Git Workflow](git.md)). Two local checkouts keep their
+old names: `freedomnas-builder` is checked out as `freedomnas-image-builder`
+and `freedomnas-vm` as `freedomnas-module-vm`.
 
 The two Pi-hole forks are where a FreeBSD change is written and tested;
 the FreeBSD port builds Pi-hole from upstream's release tarballs with those
@@ -62,6 +66,16 @@ dates from Codeberg, whose Arch registry cut each package's file list at
 65535 bytes inside the `.db`, so the kernel's longer list made pacman reject
 the whole repository. The module template keeps its own PKGBUILD, since a module author
 copies it with the rest of the scaffolding.
+
+`freebsd-nvmm` is NVMM, NetBSD's hypervisor, ported to FreeBSD 15.1 as a
+kernel module, with Intel VMX and AMD SVM backends and PCI passthrough
+through VT-d and AMD-Vi. It holds the module (`sys/`), libnvmm, `nvmmctl`,
+NetBSD's libnvmm tests and the QEMU patches; `PORTING.md` is the full log
+of the port. The virtual machines module runs QEMU on it on FreeBSD.
+freedomnas-freebsd packages it from its tags as `freedomnas-nvmm`
+(`sysutils/freedomnas-nvmm`) and builds `qemu-nox11` with the NVMM patches
+(`emulators/qemu`), see [Packaging](packaging.md). Every change to
+freebsd-nvmm needs a new tag and a new `distinfo` in the port.
 
 `freedomnas.github.io` is the website and has to carry that name for GitHub
 Pages to serve it at the root of <https://freedomnas.github.io/>. Both it and

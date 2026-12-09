@@ -175,8 +175,8 @@ the category name from `packages/MANIFEST.json`. The installer runs the entry
 for each selected category inside the target, between two cache refreshes, and
 skips the step entirely on editions that declare none.
 
-Debian's `core` entry adds FreedomNAS's own APT repository — the Codeberg
-package registry that carries `freedomnas-core`, `-profiles`, `-webui`,
+Debian's `core` entry adds FreedomNAS's own APT repository — the signed
+repository in freedomnas-deb's GitHub releases (`apt-<channel>`) that carries `freedomnas-core`, `-profiles`, `-webui`,
 `-installer` and `topgrade` — by fetching its signing key and writing a
 `sources.list.d` file, and Docker's, which `freedomnas-module-containers`
 needs for `docker-ce` whether or not the containers are chosen at install. It is a command sequence rather than a `files` entry
