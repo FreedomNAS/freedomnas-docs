@@ -18,7 +18,9 @@ with KVM on Linux and NVMM on FreeBSD. The page is at the Advanced level.
 Choose the pool that keeps the machines and press **Set up**. The module's package
 has already brought QEMU and its UEFI firmware; Set up installs whatever is
 missing. It creates the
-`<pool>/vm` dataset. If the processor's
+`<pool>/vm` dataset. On a pool mounted nowhere (mountpoint `none` or `legacy`)
+the dataset is mounted under `/var/lib/freedomnas/data/<pool>/vm`
+(`/var/db/freedomnas/data/<pool>/vm` on FreeBSD) instead. If the processor's
 virtualization is off, the page says so: turn on VT-x or AMD-V in the firmware
 settings.
 
