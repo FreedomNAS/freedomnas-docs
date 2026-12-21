@@ -138,6 +138,20 @@ alone, so a normal boot never re-applies the network.
   still uses cannot be removed.
 - On FreeBSD a bridge always has the MTU of its ports, and Spanning Tree
   is not set.
+- On FreeBSD the gateway (`defaultrouter`) and the DNS servers are one
+  setting for the whole system: a new bridge, bond or VLAN with DHCP or
+  without a gateway leaves them alone, and only the interface that carries
+  the default route can take them away. Activating an interface no longer
+  runs `service routing restart`, which flushed every route, the ones
+  dhclient learned on other interfaces included: the gateway and the static
+  routes are added or changed in place (`assets/freedomnas-rc-routes`).
+- On FreeBSD a bridge or bond whose port is missing at boot (a card that
+  died or was taken out) still comes up with its address and its other
+  ports: `rc.d/freedomnas_netports` (shipped with freedomnas-profiles) runs
+  between `netif` and `routing` and adds them, since `ifconfig` stops at the
+  first `addm` that fails, before it sets the address.
+- On FreeBSD a card that leaves a bridge or bond gets what a boot would give
+  it (`ifconfig_DEFAULT`, DHCP) at once.
 
 The reconciler creates them again at boot when the system does not have
 them (after a reflash or on new hardware), bonds and VLANs first, then

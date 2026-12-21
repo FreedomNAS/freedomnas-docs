@@ -102,7 +102,15 @@ The Network page uses these routes. A change is applied under a
 itself, so a wrong address cannot lock the administrator out. On Linux the
 checkpoint is NetworkManager's own (`CheckpointCreate` over D-Bus with
 `gdbus`, rollback timeout 90 s); on FreeBSD a copy of `rc.conf` and
-`resolvconf.conf` plus a `daemon(8)` timer that restores them. Only one
+`resolvconf.conf` plus a `daemon(8)` timer that restores them through
+`assets/freedomnas-rc-netrestore`. That script puts back only what the
+change touched: it destroys the bridges, bonds and VLANs the change added
+and creates the ones it removed, gives a changed bridge or lagg its ports
+and address again, restarts only the cards whose `rc.conf` lines changed
+(and starts dhclient on them when they use DHCP), then the routes. A
+`service netif restart` of every interface, as before, left a renamed
+bridge with no address: its line failed at `addm` because the port was a
+member already. Only one
 change can wait for confirmation at a time. `config.yaml` is written only
 when the change is confirmed.
 
