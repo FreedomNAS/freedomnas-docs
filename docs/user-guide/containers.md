@@ -34,7 +34,7 @@ the installation while it runs.
 
 ## Where containers live
 
-*Advanced and Expert.* Choose a pool and **Use this pool**. FreedomNAS
+*Every level.* Choose a pool and **Use this pool**. FreedomNAS
 creates two datasets on it and mounts them where Docker keeps its data:
 
 | Dataset | Mounted on |
@@ -307,7 +307,13 @@ is mounted on `/<pool>/apps`. The app's name is also the Compose project's name,
 next to its containers in the list below.
 
 The list shows each app with how many of its containers run and the ports
-they publish (Assisted shows it read only).
+they publish (Assisted offers only **Remove**).
+
+*Every level:*
+
+- **Remove**: stops the app and forgets it. Its dataset is kept unless you
+  tick **Also destroy its dataset**; a new app with the same name then uses
+  the kept dataset again, data included, with the new compose file.
 
 *Advanced and Expert:*
 
@@ -326,9 +332,6 @@ they publish (Assisted shows it read only).
 - **Edit**: replaces the compose file, after the same check; an app that is
   up is brought up again with it.
 - **Logs**: the last 200 lines of all its containers.
-- **Remove**: stops the app and forgets it. Its dataset is kept unless you
-  tick **Also destroy its dataset**; a new app with the same name then uses
-  the kept dataset again, data included, with the new compose file.
 
 An app that is up is brought up again at every boot, after Docker, if any
 of its containers is not running, and an app that is stopped is stopped

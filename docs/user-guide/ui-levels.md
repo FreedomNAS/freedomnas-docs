@@ -18,6 +18,8 @@ Safe for everyday use. Destructive and advanced operations are hidden.
   removing a user, changing the administrator role
 - Danger zone hidden: shutdown, factory reset
 - Plugins page: install a module with its defaults
+- Containers page: choose the pool the containers live on, install an app
+  from the catalogue with its usual settings, remove an app
 - Terminal not shown
 
 ### Advanced
