@@ -56,7 +56,14 @@ script's own rcvar. It is not always `{svc}_enable`: `/etc/rc.d/nfsd` reads
 `service nfsd start` refused to run.
 
 `start`, `restart` and `is_running` go through
-`profiles/assets/freedomnas-rc-service`. A service started through
+`profiles/assets/freedomnas-rc-service`, which runs `service {svc}
+onestart|onerestart`: like `start` under the other inits, they work whether
+or not the service is enabled in `rc.conf`, and `enable` alone decides boot.
+Plain `service {svc} start` on a service that is not enabled prints "Cannot
+'start' …" and exits 0, so the Services page could not start statd or any
+other service left off at boot. `reload` is `service {svc} onereload` for the
+same reason (rc.subr checks the rcvar for it too); `stop` and `status` stay
+plain, rc.subr runs them on a service that is not enabled. A service started through
 daemon(8) (appjail-dns, appjail-health…) keeps the output it was given
 open, so the engine, which reads the command's output to its end, waited
 until its 30 s timeout although the service was up. The script sends the
@@ -71,8 +78,11 @@ Samba stopped before); `appjail` (it starts the jails marked for boot),
 `appjail-natnet` and `appjail-health` finish once
 their work is done, so only their exit code counts. Verified on FreeBSD
 15.1 through the engine: daemon(8) services start at once, a broken
-configuration (dnsmasq) and a disabled service (zfsd) fail with their
-message, a reboot reconciles without failures.
+configuration (dnsmasq) fails with its message, a reboot reconciles without failures. `onestart`/`onerestart`
+verified on FreeBSD 15.2 (dev image, 2026-12-21): statd, not in `rc.conf`,
+starts, restarts and stops from the Services page and stays off after a
+reboot; samba_server and nfsd, enabled, restart as before; smartd without a
+configuration fails with its rc script's message.
 
 **runit.** Every runit command goes through `profiles/assets/runitctl`, a
 POSIX sh wrapper that finds the layout at run time instead of a profile per
