@@ -149,7 +149,7 @@ screen in the console, Shut down, and back up after the box restarts.
 | Two FreeBSD disks | The GPT label `efiboot` used in `fstab` would clash with a second FreeBSD disk. |
 | ESP on another disk | Installer choice of the bootloader target, for boards that cannot boot NVMe on PCIe. |
 | Wipe disk | "Wipe disk" in pool creation, Advanced level only. |
-| SMART alerts | `smartd` alerts (the Disks tab exists). |
+| SMART alerts | Notifications from `smartd` (it runs on every edition and calls the scripts in `smartd-warning.d`, see the user guide's Disks tab; nothing is put there yet). |
 | Remote replication | Replication over SSH to another NAS (only local replication exists). |
 | Ideas | Initramfs importing the root pool by GUID instead of by name; installer proposing `<edition>pool` as the default pool name; `vfs.mountroot.timeout` for slow USB on FreeBSD. |
 

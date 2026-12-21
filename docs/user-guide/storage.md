@@ -499,6 +499,35 @@ and a **Short self-test** button (about two minutes; the disk stays usable).
 hours) and the full table of SMART attributes with the number of errors in
 the disk's log.
 
+### smartd
+
+Besides the tab, `smartd` (from the same package) runs on every edition from
+installation on and checks every disk it finds every 30 minutes, without
+waking a disk in standby. It keeps running on a machine with no SMART disk
+(`-q never`), and on Debian and Arch it does not start inside a virtual
+machine (their units say `ConditionVirtualization=no`). What it finds goes to
+the system log. Its configuration is FreedomNAS's own, `smartd.conf` in the
+configuration directory (`/etc/freedomnas`, FreeBSD
+`/usr/local/etc/freedomnas`), so no package's configuration file is touched:
+each edition passes it with `-c` (Debian a systemd drop-in for
+`smartmontools.service`, Arch and Artix `/etc/conf.d/smartd`, Gentoo
+`/etc/conf.d/smartd`, FreeBSD `/usr/local/etc/rc.conf.d/smartd`, Void its own
+`/etc/sv/smartd/run`, kept across updates by `noextract` in
+`/etc/xbps.d/20-freedomnas-smartd.conf`). Artix's smartmontools has no
+service script for any init: `smartmontools-openrc`, `-dinit`, `-runit` and
+`-s6` come from the FreedomNAS repository (freedomnas-arch).
+
+When smartd finds a problem it runs `smartd-warning`, next to `smartd.conf`,
+which runs every executable in `smartd-warning.d/` with smartd's `SMARTD_*`
+variables set (`SMARTD_DEVICE`, `SMARTD_DEVICEINFO` with model and serial,
+`SMARTD_FAILTYPE`, `SMARTD_MESSAGE`, `SMARTD_SUBJECT`, …; see
+`smartd.conf(5)`). That directory is where a module that reports disk
+problems puts its script; a script that fails is logged (`smartd-warning`)
+and the others still run. FreedomNAS itself puts nothing there yet.
+
+Systems installed before 2026-12-21 do not get smartd with an update: enable
+it on the Services page after writing these files by hand.
+
 If `smartmontools` is missing — a system installed before it was added —
 the tab says so instead of failing. The API is described in
 [Storage API](../api/storage.md#get-apistoragedisks).
