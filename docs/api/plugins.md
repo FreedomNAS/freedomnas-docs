@@ -86,6 +86,26 @@ name, `404` when the repository offers no such module. Answers `{"job": …}`.
 
 ### DELETE /api/plugins/{id}
 
-Removes the package `module_installed` lists for `id`. The module's
-configuration (`modules.<id>`) and datasets are left alone. `404` when no
-such module is installed from a package. Answers `{"job": …}`.
+Removes the package `module_installed` lists for `id`, with the packages it
+brought in that nothing else needs any more (its runtime: Docker or AppJail,
+Caddy, lego…): `apt-get purge --autoremove` on Debian, `pkg delete` then
+`pkg autoremove` on FreeBSD, `pacman -Rs` on Arch and Artix, `xbps-remove -R`
+on Void. Gentoo only unmerges the module: `emerge --depclean` would clean the
+whole system, older kernel slots included. On Debian the module package's
+`postrm` also removes `/usr/lib/freedomnas/modules/<id>`, where Python left
+its `__pycache__` (the FreeBSD packages ship the bytecode). The module's
+configuration (`modules.<id>`) and datasets are left alone, and so are what
+the runtime keeps outside the package (Docker's `/var/lib/docker`, AppJail's
+empty `/usr/local/appjail/cache`). `404` when no such module is installed
+from a package. Answers `{"job": …}`.
+
+A command the profile writes as a list runs one step after the other, each
+shown in the output with its `$` line; the job stops at the first step that
+fails. (They used to be joined with `&&` and run without a shell, so `&&`
+reached the package manager as a package name.)
+
+Verified 2026-12-21 from the page on FreeBSD 15.2 and Debian 13 (dev image
+41): containers and proxy installed, loaded after the WebUI restart,
+removed, and the package list, enabled services, `rc.conf` and datasets the
+same as before (on Debian apt keeps `perl`, `iptables`, `xz-utils` and a few
+libraries that installed packages recommend).

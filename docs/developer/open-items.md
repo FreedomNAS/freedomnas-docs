@@ -61,7 +61,7 @@ and unused names are gone.
 | FreeBSD side of the move hook | The Nextcloud move hook (`freedomnas-move.sh`) was not tested live moving an app from Linux to FreeBSD. |
 | AppJail log datasets | Removing an app on FreeBSD leaves its AppJail log datasets behind. |
 | Nextcloud shares | The group shares Nextcloud mounts are chosen at install; a share created later needs a reinstall on kept data. |
-| Plugins page | Live install/remove from the Plugins page untested on Debian, Void, Gentoo and FreeBSD. Removing a module leaves `modules/<id>/__pycache__`; the banner says "FreedomNAS was updated." also after a module install. |
+| Plugins page | Live install/remove from the Plugins page untested on Void, Gentoo, Arch and Artix (verified on Debian and FreeBSD). On Arch, Artix and Void removing a module probably leaves `modules/<id>/__pycache__` (their packages ship no bytecode and have no removal hook). Gentoo leaves the module's runtime installed (no depclean). The banner says "FreedomNAS was updated." also after a module install. |
 
 ## Virtual machines module
 
