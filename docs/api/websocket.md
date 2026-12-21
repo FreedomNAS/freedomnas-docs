@@ -23,8 +23,10 @@ wss://<host>/ws/updates/terminal   (if TLS is terminated upstream)
 
 ## Authentication
 
-Browsers cannot set an `Authorization` header on a WebSocket, so the client
-sends the same Basic blob the REST calls carry as its **first frame**:
+The browser's session cookie goes with the handshake: with a live session of
+an administrator the update starts at once. A client without a session sends
+Basic credentials as its **first frame** instead (a WebSocket carries no
+`Authorization` header):
 
 ```json
 {"auth": "<base64(username:password)>"}
@@ -80,7 +82,7 @@ the kernel the next boot starts is not the running one
 
 ## Behaviour
 
-1. Authenticate the first frame (above)
+1. Authenticate: the session, or the first frame (above)
 2. `engine.get_command("updates", "run_topgrade", username=<user>)` — the
    profile wraps Topgrade in `su - {username}`, because Topgrade refuses to
    run as root and calls `sudo` itself. A profile error, or a command

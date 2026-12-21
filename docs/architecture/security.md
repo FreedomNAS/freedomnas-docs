@@ -133,14 +133,39 @@ subprocess pipe. The only place the unwrapped raw key ever touches disk is a
 and unlinked (shredded) immediately afterward — on both the unlock path and
 the pool-provisioning path used by `/api/setup/initialize`.
 
-## HTTP Basic Auth via PAM
+## Sessions, PAM underneath
 
-The WebUI uses PAM for authentication. Credentials are never stored in the
-WebUI codebase — they are validated against the OS user database at login time.
+The WebUI checks passwords with PAM, against the OS user database; it stores
+none. The browser signs in once (`POST /api/auth/login`) and gets a session
+kept by the server (`api/sessions.py`): the browser holds only a random token
+in the cookie `fnas_session`, `HttpOnly` (no script reads it), `Secure` and
+`SameSite=Strict` (no other site's page sends it), and the account's name in
+`sessionStorage` for the page to show. The password never stays in the
+browser. Before 2026-12-21 the page kept `user:password` in `sessionStorage`
+and sent it as Basic on every request, with no end: a browser that restores
+its tabs restored the sign-in too.
 
-Client-side, credentials are stored in `sessionStorage` (cleared on tab close),
-not in `localStorage` (which persists). They are sent as `Authorization: Basic
-<btoa(user:pass)>` on every API request.
+A session ends:
+
+- after **15 minutes** without anything the person did. Requests a page
+  sends by itself (the refresh of a status every few seconds) do not count:
+  the page marks with `X-FreedomNAS-Active: 1` only the requests sent within
+  a minute of a click, a key, a wheel turn or a touch, and while someone
+  types into a long form it tells the server once a minute
+  (`GET /api/auth/session` with that header);
+- after **2 hours** in any case;
+- at **Sign Out** (`POST /api/auth/logout` forgets it on the server);
+- when the account's password changes (its own change, or an administrator
+  setting it) or the account is removed: every session of that account
+  ends;
+- when the WebUI restarts: sessions live in its memory.
+
+Values decided by Sarah on 2026-12-21. A page whose session ended goes back
+to the sign-in page with "Your session ended: sign in again."
+
+Scripts and other clients may still send `Authorization: Basic` on each
+request: PAM checks it every time, with the same lockout. fnas-cli uses the
+local socket instead (below).
 
 ### Authentication is not authorisation
 
@@ -187,8 +212,9 @@ the cheaper of the two risks, but it is a choice, not an oversight.
 
 ### The transport
 
-Basic auth carries the administrator's password — base64, not encrypted — on
-**every request**, so the WebUI speaks TLS. `python -m freedomnas ensure-tls`
+The sign-in carries the password and every request carries the session's
+token (a script's Basic credentials carry the password every time), so the
+WebUI speaks TLS. `python -m freedomnas ensure-tls`
 runs from `firstboot.sh` at every boot, before the reconcile (so apps that
 serve HTTPS with the certificate get the current one) and once more after it
 with `--names-only` (a restore may have changed the hostname; addresses the
@@ -254,11 +280,14 @@ are, as on the port. See [Authentication](../api/authentication.md#local-socket-
 
 ## WebSocket Terminal
 
-Browsers cannot set an `Authorization` header on a WebSocket, so
-`/ws/updates/terminal` takes the Basic credentials as its first frame
-(`{"auth": "<base64(user:pass)>"}`) and checks them with PAM and
-`is_administrator()` before anything runs: no frame within 10 seconds or bad
-credentials close with `4401`, a non-administrator with `4403`. The update
+The browser's session cookie goes with the WebSocket handshake, so
+`/ws/updates/terminal` takes the session first; another client, which has
+none, sends Basic credentials as its first frame
+(`{"auth": "<base64(user:pass)>"}`), checked with PAM. Either way
+`is_administrator()` decides before anything runs: no session and no frame
+within 10 seconds, or bad credentials, close with `4401`, a
+non-administrator with `4403`. An update that has started runs to its end
+even if the session ends meanwhile. The update
 then runs as that user (`su - {username}` in the profile). The terminal only
 shows Topgrade output — it cannot be used as an interactive shell. See
 [WebSocket Terminal](../api/websocket.md).
@@ -273,10 +302,10 @@ shows Topgrade output — it cannot be used as an interactive shell. See
 | Password exposure in logs/ps | `execute_with_stdin()` for all password operations |
 | Config file reading by non-root | `0o600` permissions on `config.yaml` |
 | Encrypted pool key exposure | Two independently-wrapped keyslots (scrypt + AES-256-GCM), on the boot device and as a property of the pool; raw key only ever touches a transient `0600` tmpfs file, shredded immediately after use |
-| Unauthorized API access | HTTP Basic Auth via PAM on all non-exempt routes; administrator group required; first-frame auth on the updates WebSocket; on the local socket the kernel's peer uid instead of a password, with the same administrator check |
-| Browser-cached credentials (CSRF) | 401 announces `WWW-Authenticate: FreedomNAS`, which no browser answers with its own dialog, so credentials never enter the browser's automatic auth cache and only the page's JavaScript sends them |
+| Unauthorized API access | Server-side sessions (15 min idle, 2 h at most) or Basic checked by PAM on all non-exempt routes; administrator group required; the session or first-frame auth on the updates WebSocket; on the local socket the kernel's peer uid instead of a password, with the same administrator check |
+| Browser-cached credentials (CSRF) | The session cookie is `SameSite=Strict`, so no other site's page sends it; 401 announces `WWW-Authenticate: FreedomNAS`, which no browser answers with its own dialog, so a password never enters the browser's automatic auth cache |
 | OS command hardcoding | All commands in JSON profiles — no commands in Python |
 | XSS via Jinja2 | Jinja2 auto-escaping enabled (default) |
-| XSS in the page scripts | `esc()` escapes quotes too; values reach click handlers through `data-*` attributes, never inline `onclick`; toasts use `textContent`. It matters because the Basic credentials sit in `sessionStorage` |
+| XSS in the page scripts | `esc()` escapes quotes too; values reach click handlers through `data-*` attributes, never inline `onclick`; toasts use `textContent`. The session cookie is `HttpOnly`, so a script that got in still could not read it |
 | Path traversal through the timezone | Several editions run `ln -sf /usr/share/zoneinfo/{timezone} /etc/localtime`: every part of a zone name must start with a letter and the name must be in the host's zone database, in the wizard and in `POST /api/system/timezone` |
 | Option injection into `zpool` | Devices must be `/dev/...` paths and `vdev_type` one of `""`/`mirror`/`raidz1-3`: both are `multi_args`, where the engine does not refuse a leading `-` |

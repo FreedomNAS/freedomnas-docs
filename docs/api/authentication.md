@@ -2,25 +2,50 @@
 
 ## Method
 
-FreedomNAS uses **HTTP Basic Auth** via PAM. Credentials are validated against
-the OS user database — no separate user store.
+The browser signs in once and gets a **session** kept by the server; scripts
+may instead send **HTTP Basic** credentials on each request. Both are checked
+with PAM against the OS user database: there is no separate user store. See
+[Security](../architecture/security.md#sessions-pam-underneath) for when a
+session ends (15 minutes without activity, 2 hours at most).
 
-## Sending Credentials
+## Sessions (the WebUI)
+
+### POST /api/auth/login
+
+```json
+{"username": "admin", "password": "…"}
+```
+
+`200` with `{"username", "administrator", "idle_seconds": 900,
+"max_seconds": 7200}` and the cookie `fnas_session` (`HttpOnly; Secure;
+SameSite=Strict; Path=/`). `401 {"detail": "Invalid credentials"}`, or
+`401 {"detail": "Password expired"}` for a temporary password, which
+`POST /api/account/password` changes first. Same lockout as Basic. Open
+before the setup too.
+
+### POST /api/auth/logout
+
+Ends the session on the server and clears the cookie.
+
+### GET /api/auth/session
+
+`{"username", "administrator", "idle_seconds_left", "seconds_left"}`, or
+`401` without a live session.
+
+### Activity
+
+A request with `X-FreedomNAS-Active: 1` counts as something the person did
+and starts the 15 minutes again; one without it (a page refreshing a status
+by itself) does not. The WebUI sets it on requests sent within a minute of a
+click, a key, a wheel turn or a touch, and sends `GET /api/auth/session`
+with it once a minute while someone types.
+
+## Basic (scripts)
 
 Include an `Authorization` header on every API request:
 
 ```
 Authorization: Basic <base64(username:password)>
-```
-
-JavaScript example (from `main.js`):
-
-```javascript
-const headers = { 'Content-Type': 'application/json' };
-const auth = sessionStorage.getItem('fnas_auth');  // stored as btoa("user:pass")
-if (auth) headers['Authorization'] = `Basic ${auth}`;
-
-const res = await fetch('/api/users/', { method: 'GET', headers });
 ```
 
 ## Exempt Routes
@@ -88,7 +113,7 @@ Before the system is initialized (`config.is_initialized() == False`), all
 authenticated API routes return 503. Page routes are always served (the
 browser loads the HTML, JavaScript handles the redirect to `/setup/`).
 
-## Session Storage
+## What the browser keeps
 
-Credentials are stored in `sessionStorage` (browser session only, cleared
-on tab close) — not in `localStorage` or cookies.
+The session cookie, which no script can read, and the account's name in
+`sessionStorage` for the page to show. Never the password.

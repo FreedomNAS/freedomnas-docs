@@ -35,23 +35,26 @@ used by all other modules.
 
 ### Auth
 
-Stores HTTP Basic Auth credentials in `sessionStorage` — never in
-`localStorage` (lost on tab close by design).
+The session lives on the server behind an `HttpOnly` cookie; the page keeps
+only the account's name, in `sessionStorage`.
 
 ```js
-Auth.set(username, password)   // encodes as btoa("user:pass")
-Auth.get()                     // returns the base64 token or null
-Auth.getUser()                 // returns the username
-Auth.isLoggedIn()              // boolean
-Auth.clear()                   // removes both sessionStorage keys
+Auth.getUser()                 // the account's name
+Auth.setUser(username)         // after signing in
+Auth.isLoggedIn()              // a name is kept: the server has the last word
+Auth.signOut()                 // POST /api/auth/logout, then clear()
+Auth.clear()                   // removes the name
 ```
 
-Storage keys: `fnas_auth` (base64 token), `fnas_user` (plain username).
+`Activity` notes the last click, key, wheel turn or touch;
+`sessionHeaders(headers)` adds `X-FreedomNAS-Active: 1` when it was less than
+a minute ago, and while someone types the page sends
+`GET /api/auth/session` with it once a minute.
 
 ### api() and apiJSON()
 
-`api(method, path, body)` — adds `Authorization: Basic <token>` header,
-redirects to `/auth/?next=<current>` on 401, to `/account/` on 403 (an
+`api(method, path, body)` — sends the cookie and `sessionHeaders()`,
+redirects to `/auth/?next=<current>&expired=1` on 401, to `/account/` on 403 (an
 account that is not an administrator) and to `/setup/` on 503.
 
 `apiJSON(method, path, body)` — wraps `api()`, parses JSON, throws if
@@ -146,14 +149,15 @@ spinner while loading, restores on done.
 ## auth.js
 
 - Applies theme from `localStorage` before anything renders (prevents flash)
-- If `sessionStorage.fnas_auth` already exists, calls `redirectAfterLogin()`
-  immediately (skips login form)
-- On form submit: calls `GET /api/system/info` (`/api/setup/whoami` while the
-  system is not initialized) with the typed credentials. 200: stores them
-  and goes on. 401 with `Password expired`: hides the form and asks for a new
-  password twice, posts `/api/account/password` and signs in with the new
-  one. Another 401: clears the password field. 403: checks
-  `GET /api/account/me` and goes to `/account/`
+- Asks `GET /api/auth/session`: with a live session, calls
+  `redirectAfterLogin()` at once (skips the form)
+- With `?expired=1` (a page whose session ended sent it here) says "Your
+  session ended: sign in again."
+- On form submit: `POST /api/auth/login`. 200: keeps the name and goes on
+  (to `/account/` for an account that is not an administrator). 401 with
+  `Password expired`: hides the form and asks for a new password twice,
+  posts `/api/account/password` and signs in with the new one. Another 401:
+  clears the password field
 - `redirectAfterLogin()`: checks `GET /api/setup/status` — if
   `initialized` is false, goes to `/setup/`; otherwise to `?next=` param
   or `/dashboard/`
@@ -296,9 +300,8 @@ password posts `/api/account/password` and stores the new credentials
     - `{"exit_code": 0}` — update finished; re-poll status if success
 - Lines are classified by content (`error`/`fail` → red, `warn` → orange,
   `✓`/`success`/`done` → green, `==>` → info)
-- On open, sends `{"auth": Auth.get()}` as the first frame — a WebSocket
-  carries no `Authorization` header. The server closes with `4401` (bad or
-  missing credentials) or `4403` (not an administrator); see
+- The session cookie goes with the handshake. The server closes with
+  `4401` (no session) or `4403` (not an administrator); see
   [WebSocket Terminal](../api/websocket.md)
 
 ---
