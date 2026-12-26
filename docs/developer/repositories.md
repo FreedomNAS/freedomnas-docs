@@ -51,7 +51,7 @@ init.
 `freedomnas-arch` holds the Arch PKGBUILDs of FreedomNAS's components
 (core, profiles, webui, installer, docs), which used to sit in their own
 repositories and now build from a branch with snapshot versions
-(`0.9.21+<commit date and time>.<commit>`), of the two community modules
+(`1.0.0+<commit date and time>.<commit>`), of the two community modules
 (`freedomnas-module-containers`, `freedomnas-module-proxy`) and of the
 packages the official repositories lack (`caddy-bin`, `lego-bin`, and
 `topgrade` built from source), and the scripts

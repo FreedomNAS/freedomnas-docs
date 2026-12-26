@@ -1,3 +1,10 @@
+freedomnas-docs (1.0.0-1) unstable; urgency=medium
+
+  * First stable release
+  * Brought up to date with the code: profiles, key management, sessions, fnas-cli, open items
+
+ -- FreedomNAS Team <dev@freedomnas.io>  Sat, 26 Dec 2026 23:00:00 +0000
+
 freedomnas-docs (0.9.21-1) unstable; urgency=medium
 
   * Documentation and website on GitHub Pages

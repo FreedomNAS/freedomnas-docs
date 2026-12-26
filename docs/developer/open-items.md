@@ -1,21 +1,18 @@
 # Open Items
 
-What is still open across the FreedomNAS repositories, in three parts: the
-**1.0 release blockers** still open, the **known limitations** 1.0 ships with
+What is still open across the FreedomNAS repositories, in two parts: the
+**known limitations** 1.0 ships with
 (things that work but are untested somewhere, or are limited on purpose), and
 the work left for **after 1.0**. Finished work is not listed here; it is in
 the git history of each repository.
 
-*Last reviewed: 2026-12-26.* Features are frozen until 1.0: only the release
-blockers are worked on. The containers and proxy modules are part of 1.0, the
+*Last reviewed: 2026-12-26, for the 1.0.0 release.* The containers and proxy modules are part of 1.0, the
 VM module is not. The release plan, with what closed each blocker, is
 `RELEASE-1.0.md` beside the repositories.
 
-## 1.0 release blockers still open
+## 1.0 release
 
-| Item | Notes |
-|------|-------|
-| Release (blocker 12) | Version 1.0.0, changelog, tags in every repository, `main` images, and a check that they install. |
+Every 1.0 blocker is closed: 1.0.0 was released on 2026-12-26.
 
 ## Known limitations (1.0)
 

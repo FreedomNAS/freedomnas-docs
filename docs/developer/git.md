@@ -9,14 +9,14 @@ Pages). Codeberg, where the project started, is no longer used.
 
 ## Remote URLs
 
-All remotes use SSH, not HTTPS:
+The remotes use HTTPS, with the credentials of the `gh` command line:
 
 ```
-git@github.com:FreedomNAS/freedomnas-core.git
-git@github.com:FreedomNAS/freedomnas-profiles.git
-git@github.com:FreedomNAS/freedomnas-installer.git
-git@github.com:FreedomNAS/freedomnas-webui.git
-git@github.com:FreedomNAS/freedomnas-docs.git
+https://github.com/FreedomNAS/freedomnas-core.git
+https://github.com/FreedomNAS/freedomnas-profiles.git
+https://github.com/FreedomNAS/freedomnas-installer.git
+https://github.com/FreedomNAS/freedomnas-webui.git
+https://github.com/FreedomNAS/freedomnas-docs.git
 ```
 
 The image builder is `freedomnas-builder` on GitHub (its checkout is still
@@ -51,7 +51,7 @@ from one repository to another; everything else uses each run's own
 - `dev` — where work happens; every push publishes snapshots
 - `main` — stable, always deployable: `dev` is moved onto it only once a
   snapshot has been tested on real hardware, and the release is tagged
-  (`v0.9.9` is the first, then `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.20`, `v0.9.21`). In freedomnas-image-builder and
+  (`v0.9.9` is the first, then `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.20`, `v0.9.21`, `v1.0.0`). In freedomnas-image-builder and
   freedomnas-module-template `master` follows `main`.
 - Images: built from `main` they are the stable images and install only
   from the `main` package component; built from `dev` they install only

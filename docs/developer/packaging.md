@@ -80,7 +80,7 @@ Each publish deletes what the repository no longer needs:
 | Debian | the 2 newest snapshots and the 2 newest releases of every package, and the 2 newest kernels with their headers (`KEEP` in `bin/publish-github.py`) |
 | Arch, Void, FreeBSD | what the repository database lists: `repo-add`, `xbps-rindex` and `pkg repo` drop a package's older version, and its files go |
 
-Snapshots (`0.9.21+<date>...`) and releases are counted apart, so snapshots
+Snapshots (`1.0.0+<date>...`) and releases are counted apart, so snapshots
 never push a release out. Debian's firmware comes from `trixie-backports` rather than a package of
 our own: `linux-firmware` alone is 660 MB.
 
@@ -159,7 +159,7 @@ short description, so keep it one clear sentence.
 | `main` | the module's own newest `vX.Y.Z` tag | that base |
 
 A module has versions of its own, not FreedomNAS's: freedomnas-containers
-starts at 0.1.0. A module with no release tag yet is left out of `main`
+started at 0.1.0; containers and proxy reached 1.0.0 with FreedomNAS 1.0.0. A module with no release tag yet is left out of `main`
 without failing the run. Its packages depend on freedomnas-core and
 freedomnas-webui newer than 0.9.12, whose module loader read a single modules
 directory: a community module installed beside it hid the core's own. pkg
@@ -200,7 +200,7 @@ nothing left to install.
 ## Versions
 
 The base version is the upstream half of each component's
-`debian/changelog` (`0.9.21`), and raising it is a decision someone makes. A
+`debian/changelog` (`1.0.0`), and raising it is a decision someone makes. A
 build from `main` is that base; a build from `dev` is a snapshot, so every
 change gets a version of its own.
 
@@ -216,23 +216,23 @@ the snapshot suffix.
 
 | Format | Snapshot version |
 |--------|------------------|
-| `.deb` | `0.9.21+<yyyymmddHHMMSS>.<commit>-1` (UTC) |
-| Arch | `0.9.21+<yyyymmddHHMMSS>.<commit>-1` |
-| Gentoo (live ebuilds) | `0.9.21+git.<commit>` in `VERSION` and the documentation |
-| FreeBSD | `0.9.21.<yyyymmddhhmm>` (pkg's own form) |
-| Void | `0.9.21.<yyyymmddHHMMSS>_1` (xbps refuses `+`; release `0.9.21_1`) |
-| Images | `0.9.21+<yyyymmddHHMMSS>.<commit>` |
+| `.deb` | `1.0.0+<yyyymmddHHMMSS>.<commit>-1` (UTC) |
+| Arch | `1.0.0+<yyyymmddHHMMSS>.<commit>-1` |
+| Gentoo (live ebuilds) | `1.0.0+git.<commit>` in `VERSION` and the documentation |
+| FreeBSD | `1.0.0.<yyyymmddhhmm>` (pkg's own form) |
+| Void | `1.0.0.<yyyymmddHHMMSS>_1` (xbps refuses `+`; release `1.0.0_1`) |
+| Images | `1.0.0+<yyyymmddHHMMSS>.<commit>` |
 
-`0.9.21+...` sorts after `0.9.21` and before `1.0` everywhere.
+`1.0.0+...` sorts after `1.0.0` and before `1.0.1` everywhere.
 
 The first release published from `main` is `0.9.9`, the baseline tested on
-real hardware; `1.0` is kept for the first complete release. The packages
-once built as `1.0` were deleted from the registries, so a machine that
+real hardware; `1.0.0` (2026-12-26) is the first complete release. The
+packages once built as a plain `1.0`, long before it, were deleted from the registries, so a machine that
 already has one installed needs a downgrade by hand (`apt install
 <package>=<version>`, `pacman -Suu`).
 
-A release raises the last number (`0.9.20` to `0.9.21`, or `0.9.12` to
-`0.9.20` after a large step) and never appends a
+A release raises the last number (`1.0.0` to `1.0.1`, or `0.9.12` to
+`0.9.20` after a large step; `0.9.21` to `1.0.0` for the first stable one) and never appends a
 fourth one: pacman and pkg read the `+` of a snapshot as a separator, so
 `0.9.9+<stamp>` would sort above a `0.9.9.1` there.
 
@@ -282,7 +282,7 @@ documentation of one snapshot carry different commits. What matters is the
 release: the WebUI writes its version to `<root>/webui/VERSION`, the
 documentation is built with its own in `FREEDOMNAS_DOCS_VERSION`, and the
 documentation compares only the part before the `+`. FreeBSD writes both in
-the FreedomNAS form, `0.9.21+<stamp>`, so the comparison works there too.
+the FreedomNAS form, `1.0.0+<stamp>`, so the comparison works there too.
 
 ## freedomnas-docs
 
