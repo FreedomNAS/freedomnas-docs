@@ -1,48 +1,29 @@
 # Open Items
 
-What is still open across the FreedomNAS repositories: work agreed and not
-finished, things done but not yet tested where they matter, known limitations,
-and ideas not started. Finished work is not listed here; it is in the git
-history of each repository.
+What is still open across the FreedomNAS repositories, in three parts: the
+**1.0 release blockers** still open, the **known limitations** 1.0 ships with
+(things that work but are untested somewhere, or are limited on purpose), and
+the work left for **after 1.0**. Finished work is not listed here; it is in
+the git history of each repository.
 
-*Last reviewed: 2026-12-08.* Features are frozen until 1.0: only the release blockers are worked on; containers and proxy are part of 1.0, the VM module is not.
+*Last reviewed: 2026-12-26.* Features are frozen until 1.0: only the release
+blockers are worked on. The containers and proxy modules are part of 1.0, the
+VM module is not. The release plan, with what closed each blocker, is
+`RELEASE-1.0.md` beside the repositories.
 
-## Next up
-
-| Item | Notes |
-|------|-------|
-| Installer restore on real hardware | Install from the live ISO with a data pool attached; expected result: configuration restored, modules installed in the chroot, 0 failures at first boot. The publish workflows of 2026-11-02 succeeded on Debian, Arch, Void and FreeBSD, and the Debian registry has a core that includes `069047c`. The fix that adds `samba-cifs` and `acl` to the restored features was not retested in a VM either. |
-| Image build with the latest changes | The last complete image build is from 2026-10-29, before pkgbase and the supervisor running apart from cron. Run the CI build, then test its images. |
-| Unmodified dev image test | Boot the newest dev Debian image, unmodified, against a data pool with apps; expected: 0 failures. |
-| Supervisor apart from cron | Verified in VMs on Debian, FreeBSD and Artix with dinit, on UEFI. Not tested on OpenRC, runit, s6 or the test box. |
-| Cancelled image builds | Cancelling an image build job can leave its root processes running on the self-hosted runner, which then keeps other jobs waiting. `ci/stop-leftovers.sh` cleans up only when the next job starts, so a way to end the build with its job is still needed. |
-| fnas-cli on the test box | fnas-cli (2026-12-04) makes its commands from the API's OpenAPI schema, modules' routes included ([Commands from the API](cli-commands.md)); verified in QEMU on Debian and FreeBSD dev images, with the proxy module. Not yet on the test box, nor with the containers and vm modules installed. Routes take an untyped JSON body, so `help` cannot list a route's `key=value` fields: typed request models would let it. |
-| Test box on packages again | The test box runs dev trees copied over the installed packages. The next `pacman -Syu` there needs `--overwrite '/usr/lib/freedomnas/*'`. |
-
-## Found by the codebase check (2026-11-01)
-
-The check found no broken references. Test suites: core 703, WebUI 535,
-containers 224 and proxy 80 tests pass, and the installer dry run passes for
-every edition (Artix with s6 too). Every literal profile command called from
-Python exists in every edition that can reach it, with all its placeholders
-passed. All profile shell commands pass `sh -n`. The WebUI pages only call API
-routes that exist, and use HTML ids and handlers that are defined. Core
-functions used by the WebUI and modules exist, as do CLI subcommands and
-options used by scripts and profiles. Config keys are written where they are
-read. Packaging declares the same dependencies and copies every core file on
-all editions. shellcheck finds no errors.
-
-Fixed the same day: snapshot schedules on the Snapshots tab (they had an API
-but no page), Pi-hole's DNS address now honoured on FreeBSD too, the module
-template shows `links()`, `prepare()` and `after`, and the stale descriptions
-and unused names are gone.
+## 1.0 release blockers still open
 
 | Item | Notes |
 |------|-------|
-| Pi-hole fix on existing FreeBSD installs | Reaches them with the next FreeBSD publish of `freedomnas-module-containers` followed by the app's **Update** (reinstall from the catalogue). |
-| Installer tests | `freedomnas-installer/tests` has only `dryrun_smoke.py` (a script, not pytest), so `pytest` there runs nothing. |
+| Test box on packages again (blocker 5) | Box .200 runs FreeBSD since 2026-12-08: check that no dev trees copied by hand sit over the installed packages; if they do, reinstall the packages from `pkg` once, then update normally. |
+| fnas-cli on the test box (blocker 6) | fnas-cli (2026-12-04) makes its commands from the API's OpenAPI schema, modules' routes included ([Commands from the API](cli-commands.md)); verified in QEMU on Debian and FreeBSD dev images, with the proxy module. Still to do on box .200 with containers and proxy installed: login shell, the modules' commands, the confirmation before a DELETE. |
+| Unmodified dev image (blocker 8) | Build the images in CI with the latest changes (the last complete build is from 2026-12-14), then boot the Debian one, unmodified, against a data pool with apps: 0 failures at first boot. |
+| Installer restore on real hardware (blocker 9) | Install from the live ISO with a data pool attached: configuration restored, modules installed in the chroot, 0 failures at first boot. The fix that adds `samba-cifs` and `acl` to the restored features was not retested in a VM either. |
+| Release (blocker 12) | Version 1.0.0, changelog, tags in every repository, `main` images, and a check that they install. |
 
-## Restore and edition switch
+## Known limitations (1.0)
+
+### Restore and edition switch
 
 | Item | Notes |
 |------|-------|
@@ -53,7 +34,7 @@ and unused names are gone.
 | Forged or wrong CA in the copy | A CA stored in the data pool copy is restored as it is; a wrong one can only be recovered from older snapshots. Known limitation. |
 | Cosmetic log lines | First edition move logs a harmless `containers.apps.vaultwarden.down` failure (compose file missing before the reinstall). When the hostname changes during a boot, Caddy's certificate copy keeps the old names until the next boot. |
 
-## Containers module
+### Containers module
 
 | Item | Notes |
 |------|-------|
@@ -62,8 +43,58 @@ and unused names are gone.
 | AppJail log datasets | Removing an app on FreeBSD leaves its AppJail log datasets behind. |
 | Nextcloud shares | The group shares Nextcloud mounts are chosen at install; a share created later needs a reinstall on kept data. |
 | Plugins page | Live install/remove from the Plugins page untested on Void, Gentoo, Arch and Artix (verified on Debian and FreeBSD). On Arch, Artix and Void removing a module probably leaves `modules/<id>/__pycache__` (their packages ship no bytecode and have no removal hook). Gentoo leaves the module's runtime installed (no depclean). The banner says "FreedomNAS was updated." also after a module install. |
+| Pi-hole fix on existing FreeBSD installs | Reaches them with the next FreeBSD publish of `freedomnas-module-containers` followed by the app's **Update** (reinstall from the catalogue). |
 
-## Virtual machines module
+### Reverse proxy module
+
+| Item | Notes |
+|------|-------|
+| Linux service in restored FreeBSD | A configuration restored on FreeBSD from Linux keeps `services.dockerd`, and accounts keep the `docker` group, which now gives a warning at every reconcile. |
+| Let's Encrypt with a real domain | Tested only with Pebble; needs a real domain and a DNS provider token. |
+| Pi-hole DHCP | Needs the app on the LAN itself (VNET jail on the bridge, or Docker host network); broadcast never passes NAT or the proxy. |
+| Names on Arch and Gentoo | Names and low ports not tested live there. |
+
+### Pi-hole on FreeBSD
+
+| Item | Notes |
+|------|-------|
+| New port versions | Check that `pihole-ftl 6.8_3` and `pihole 6.5_4` reached `15-dev` with the next FreeBSD publish. |
+| Next FTL release | Patches for upstream's development branch are kept in `freedomnas-freebsd` `ports/dns/*/next/` (refresh with `bin/update-pihole.sh ftl|core next`). No upstream pull request for now. |
+
+### Networking
+
+| Item | Notes |
+|------|-------|
+| Untested live | FreeBSD `lagg`; WireGuard on Debian and Arch. |
+| Existing installs | `wireguard-tools` and `qrencode` must be installed by hand on installs older than the networking work (overlay and Arch packages not updated). |
+| Cards taken out of a bridge | The VM module's passthrough tab does not take a claimed card out of its bridge (the bridge itself now comes up without it, see the user guide). A card removed by hand only in the root pool's `config.yaml` comes back at boot from the data pool's copy. |
+| Existing FreeBSD rc.conf | Before profiles 9d3755d a second bridge or bond port lost its keyword (`addm a b`): check `ifconfig_<bridge>` on FreeBSD installs with two ports. |
+
+### Storage, boot and system
+
+| Item | Notes |
+|------|-------|
+| FreeBSD ZFS views | `zpool status -j`, ARC statistics, `zfs allow`, events and live I/O unverified on FreeBSD. |
+| FreeBSD kernel check | `bootloader.kernel_installed` (reboot notice) not tested live. |
+| FreeBSD updates on the box | Updates into a boot environment (trial start, rollback after a panic, Previous systems) were verified in a FreeBSD 15.1 VM on 2026-11-01; not yet on the real box. Existing installs drop the fixed `vfs.root.mountfrom` from `loader.conf` at the first boot with the new core. |
+| pkgbase on FreeBSD | Done on 2026-11-01: the installer and the live ISO install the base system from `FreeBSD-base`, and updates convert an older install inside the boot environment copy, then run one `pkg upgrade`. Verified in the FreeBSD 15.1 VM (conversion, trial start, a second update with nothing to do, installer bootstrap), and with a full local build: the live ISO built by `freebsd/live.sh`, then an unattended install from it with `common/vm-install.sh` that boots on UEFI as 15.1-p6 with the base system as packages and the WebUI waiting for its setup. Not yet verified: the CI build, and the box. A minor release upgrade (15.1 to 15.2) is not offered by the WebUI, as before. |
+| Init coverage | `list_all` / `is_running` untested on real s6 and systemd systems. |
+| Two FreeBSD disks | The GPT label `efiboot` used in `fstab` would clash with a second FreeBSD disk. |
+| Supervisor apart from cron | Verified in VMs on Debian, FreeBSD and Artix with dinit, on UEFI. Not tested on OpenRC, runit, s6 or the test box. |
+| Sessions | A WebUI session lives in the WebUI's memory: restarting the WebUI (an update, Restart WebUI) signs everyone out. The 15 minutes without activity were checked by the tests, not by waiting in a browser. |
+| Unlock console on old Debian installs | A Debian installed before `kbd` joined its packages has no `chvt`: at boot the system console says where to type the passphrase (Alt+F12), but does not switch there by itself. |
+
+### Packaging
+
+| Item | Notes |
+|------|-------|
+| `follow-lts` series change | The nightly runs work (2026-10-31: overlay auto-bump of topgrade-bin, arch-install-scripts and Zensical; `follow-lts` moved the kernel to 6.18.60 with OpenZFS 2.4.4). The path that moves to a new LTS series has never run. |
+| Debian sudoers on existing installs | The `DEBIAN_FRONTEND` `env_keep` line reaches only new installs; existing ones keep the debconf warnings. |
+| Arch/Artix dracut hook | The stock `90-dracut-install.hook` also builds an initramfs for every kernel (harmless error for kernels without ZFS); maybe mask it. |
+
+## After 1.0
+
+### Virtual machines module (not in 1.0)
 
 `freedomnas-module-vm`: QEMU on every edition through the module's `bin/freedomnas-qemu-vm`, with KVM on Linux (since 2026-11-30; libvirt before) and NVMM on FreeBSD (since 2026-11-25; vm-bhyve before). Published in the `dev` repositories of every edition since 2026-11-30 (repository renamed `freedomnas-vm`, like the other modules; package `freedomnas-module-vm`). Machines come from
 a neutral record, with the same hardware and identity on every edition, on raw
@@ -91,70 +122,40 @@ screen in the console, Shut down, and back up after the box restarts.
 | IOMMU passthrough | FreeBSD: working in freebsd-nvmm 0.3.0 (PORTING.md section 16): bhyve's VT-d/AMD-Vi and ppt in nvmm.ko, BARs and MSI/MSI-X, QEMU `-device nvmm-pci-passthru,host=BB:DD.F`. Verified on the ASUS (AMD-Vi): an xHCI controller in a Linux guest, on pc and q35 (root bus and pcie-root-port), stick read with the host's checksum. Needs `nvmm_load="YES"`, `pptdevs` and on AMD `hw.nvmm.amdvi.enable=1` in `loader.conf`. VT-d verified 2026-12-01 on box .200 (i5-4440): the onboard Intel I217 (MSI only) in an Alpine guest on pc and on q35 behind a pcie-root-port, driver up, link up, host and guest interrupts 28/27, no DMAR faults, domain released on exit. On q35 behind the root port the guest sees 256 bytes of config space, not PCIe's 4096. Not yet: legacy INTx, the VM module's tab. `pptdevs` names bus/slot/function, and bus numbers move with the cards present (2026-12-01 on .200: without the NVMe the JMB585 went from 4:0:0 to 3:0:0 and re0 from 3:0:0 to 2:0:0): the tab must keep vendor/device next to the address and check them at boot, or a missing card hands the network card to ppt. Linux: VFIO, not started. |
 | Network on Linux when a machine starts | Measured on Artix: 0 of 200 pings to the NAS lost during a start; not measured on other editions or at a stop. |
 
-## Reverse proxy module
+### Features
 
 | Item | Notes |
 |------|-------|
-| Linux service in restored FreeBSD | A configuration restored on FreeBSD from Linux keeps `services.dockerd`, and accounts keep the `docker` group, which now gives a warning at every reconcile. |
-| Let's Encrypt with a real domain | Tested only with Pebble; needs a real domain and a DNS provider token. |
 | Names for apps with their own HTTPS | Vaultwarden and Pi-hole have no name yet (site with an HTTPS upstream). |
 | Public resolver warning | Warning in the Names card when a public resolver sits beside the Pi-hole in the DNS list (offered, not done). |
-| Pi-hole DHCP | Needs the app on the LAN itself (VNET jail on the bridge, or Docker host network); broadcast never passes NAT or the proxy. |
 | Home Assistant on FreeBSD | Maybe through the Linuxulator. |
-| Names on Arch and Gentoo | Names and low ports not tested live there. |
-
-## Pi-hole on FreeBSD
-
-| Item | Notes |
-|------|-------|
-| New port versions | Check that `pihole-ftl 6.8_3` and `pihole 6.5_4` reached `15-dev` with the next FreeBSD publish. |
-| Next FTL release | Patches for upstream's development branch are kept in `freedomnas-freebsd` `ports/dns/*/next/` (refresh with `bin/update-pihole.sh ftl|core next`). No upstream pull request for now. |
-
-## Packaging, CI and docs build
-
-| Item | Notes |
-|------|-------|
-| `follow-lts` series change | The nightly runs work (2026-10-31: overlay auto-bump of topgrade-bin, arch-install-scripts and Zensical; `follow-lts` moved the kernel to 6.18.60 with OpenZFS 2.4.4). The path that moves to a new LTS series has never run. |
-| Zensical everywhere | The overlay builds the docs with Zensical; deb, Arch, Void, FreeBSD and the image builder still use MkDocs. Deferred to 2027 (Material for MkDocs is supported until then). |
-| Notify workflows | Actions are disabled on core, WebUI and profiles, so `notify-*` workflows never run: enable them (with secrets) or drop them. |
-| Debian sudoers on existing installs | The `DEBIAN_FRONTEND` `env_keep` line reaches only new installs; existing ones keep the debconf warnings. |
-| Debian repository package | The installer could install `freedomnas-repository` instead of writing the APT source itself. |
-| Kernel in `main` | The Debian kernel and zfsutils were last published to `trixie dev`; check that `main` gets them for release installs. |
-| Leftovers in the image builder | `common/zfs-layout.sh`, `partition.sh` and `freebsd/guest/build-in-guest.sh` are unused and still say `rpool`. |
-| Arch/Artix dracut hook | The stock `90-dracut-install.hook` also builds an initramfs for every kernel (harmless error for kernels without ZFS); maybe mask it. |
-| Installer smoke test | `tests/dryrun_smoke.py` needs `PYTHONPATH` pointing at a directory with `freedomnas` → `freedomnas-core`. |
-| ZFS and Linux licensing | Decision on distributing images with ZFS and Linux together. |
-
-## Networking
-
-| Item | Notes |
-|------|-------|
-| Untested live | FreeBSD `lagg`; WireGuard on Debian and Arch. |
 | VPN to LAN | Reaching the LAN through the WireGuard VPN is not offered. |
-| Existing installs | `wireguard-tools` and `qrencode` must be installed by hand on installs older than the networking work (overlay and Arch packages not updated). |
 | Ports of an existing bridge from the page | No way in the WebUI, Expert included, to add a port to an existing bridge; done by hand in config.yaml on box .200 (fnas_lan1 into fnas_bridge1). |
-| Cards taken out of a bridge | The VM module's passthrough tab does not take a claimed card out of its bridge (the bridge itself now comes up without it, see the user guide). A card removed by hand only in the root pool's `config.yaml` comes back at boot from the data pool's copy. |
-| Existing FreeBSD rc.conf | Before profiles 9d3755d a second bridge or bond port lost its keyword (`addm a b`): check `ifconfig_<bridge>` on FreeBSD installs with two ports. |
-
-## Storage and boot
-
-| Item | Notes |
-|------|-------|
-| FreeBSD ZFS views | `zpool status -j`, ARC statistics, `zfs allow`, events and live I/O unverified on FreeBSD. |
-| FreeBSD kernel check | `bootloader.kernel_installed` (reboot notice) not tested live. |
-| FreeBSD updates on the box | Updates into a boot environment (trial start, rollback after a panic, Previous systems) were verified in a FreeBSD 15.1 VM on 2026-11-01; not yet on the real box. Existing installs drop the fixed `vfs.root.mountfrom` from `loader.conf` at the first boot with the new core. |
-| pkgbase on FreeBSD | Done on 2026-11-01: the installer and the live ISO install the base system from `FreeBSD-base`, and updates convert an older install inside the boot environment copy, then run one `pkg upgrade`. Verified in the FreeBSD 15.1 VM (conversion, trial start, a second update with nothing to do, installer bootstrap), and with a full local build: the live ISO built by `freebsd/live.sh`, then an unattended install from it with `common/vm-install.sh` that boots on UEFI as 15.1-p6 with the base system as packages and the WebUI waiting for its setup. Not yet verified: the CI build, and the box. A minor release upgrade (15.1 to 15.2) is not offered by the WebUI, as before. |
-| Init coverage | `list_all` / `is_running` untested on real s6 and systemd systems. |
-| Two FreeBSD disks | The GPT label `efiboot` used in `fstab` would clash with a second FreeBSD disk. |
 | ESP on another disk | Installer choice of the bootloader target, for boards that cannot boot NVMe on PCIe. |
 | Wipe disk | "Wipe disk" in pool creation, Advanced level only. |
 | SMART alerts | Notifications from `smartd` (it runs on every edition and calls the scripts in `smartd-warning.d`, see the user guide's Disks tab; nothing is put there yet). |
 | Remote replication | Replication over SSH to another NAS (only local replication exists). |
 | Ideas | Initramfs importing the root pool by GUID instead of by name; installer proposing `<edition>pool` as the default pool name; `vfs.mountroot.timeout` for slow USB on FreeBSD. |
+| Pro Monitor | A paid module that reports SMART (through `smartd-warning.d`), disks, pools and the state of the NAS, anonymised as far as possible. Only once FreedomNAS is stable. |
+| External disks | USB/SATA disks mounted and unmounted on request from the WebUI and shared, from a per-edition `default_mountpoint`; key sticks stay out of that list. |
+| Data of a module on another pool | Move a module's data (VMs, apps) to another pool from the WebUI. |
 
-## Not started (roadmap ideas)
+### Packaging, CI and tooling
 
-- Virtualization module: QEMU on every edition (KVM on Linux, NVMM on FreeBSD), with device passthrough. Starts after the open items above.
+| Item | Notes |
+|------|-------|
+| Zensical everywhere | The overlay builds the docs with Zensical; deb, Arch, Void, FreeBSD and the image builder still use MkDocs. Deferred to 2027 (Material for MkDocs is supported until then). |
+| Notify workflows | Actions are disabled on core, WebUI and profiles, so `notify-*` workflows never run: enable them (with secrets) or drop them. |
+| Debian repository package | The installer could install `freedomnas-repository` instead of writing the APT source itself. |
+| Leftovers in the image builder | `common/zfs-layout.sh`, `partition.sh` and `freebsd/guest/build-in-guest.sh` are unused and still say `rpool`. |
+| Installer smoke test | `tests/dryrun_smoke.py` needs `PYTHONPATH` pointing at a directory with `freedomnas` → `freedomnas-core`. |
+| ZFS and Linux licensing | Decision on distributing images with ZFS and Linux together. |
+| Cancelled image builds | Cancelling an image build job can leave its root processes running on the self-hosted runner, which then keeps other jobs waiting. `ci/stop-leftovers.sh` cleans up only when the next job starts, so a way to end the build with its job is still needed. |
+| Installer tests | `freedomnas-installer/tests` has only `dryrun_smoke.py` (a script, not pytest), so `pytest` there runs nothing. |
+| fnas-cli help for request bodies | Routes take an untyped JSON body, so fnas-cli's `help` cannot list a route's `key=value` fields: typed request models would let it. |
+
+### Roadmap ideas, not started
+
 - Active Directory / LDAP.
 - Cloud sync and remote encrypted backups.
 - Profile packages split per distribution and init system.
