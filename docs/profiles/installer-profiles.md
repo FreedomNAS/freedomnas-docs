@@ -283,6 +283,10 @@ daemon — and gets `dinitctl --offline enable {service_name}`; OpenRC's
 `rc-update add` already works offline, and so does runit, whose whole
 enable step is a symlink.
 
+FreeBSD's `early_services` is `zfs` (`service zfs enable`, so `zfs_enable="YES"`):
+the `rc.conf` the installer writes has it too, but an in-place install keeps the
+running system's `rc.conf`, and without it pools are not mounted at boot.
+
 runit on Artix has no `early_services`: `zfs-runit` installs
 `/etc/rc/sysinit/57-zfs-mount` itself, between `55-remount-root` and
 `60-mount-all`, so pools are imported and mounted as soon as the package
