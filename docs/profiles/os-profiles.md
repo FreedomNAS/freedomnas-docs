@@ -99,7 +99,7 @@ this).
 | Key | Command |
 |-----|---------|
 | `list_interfaces` | List all interfaces in JSON format |
-| `list_interfaces_json` | Detailed interface info (FreeBSD: `ifconfig -j`) |
+| `list_interfaces_json` | FreeBSD only: `ifconfig -f inet:cidr,inet6:cidr -a` through awk, printing the same JSON as `ip -j addr show`; read in place of `list_interfaces` where it exists |
 | `set_static_ip` | Static IPv4 address that survives a reboot: NetworkManager connection `fnas-{interface}` (Linux editions), `sysrc` (FreeBSD) |
 | `set_dynamic_ip` | Undo it: back to DHCP |
 | `list_physical` | Physical cards, one per line: `name mac driver` (Linux: those with `/sys/class/net/<name>/device`; FreeBSD: `ifconfig -l ether` minus cloned interfaces, driver from `ifconfig -v`) |
@@ -128,19 +128,17 @@ this).
 | `qr_svg` | QR code of stdin as SVG (`qrencode -t SVG -o -`) |
 | `checkpoint_create` | Take a checkpoint that undoes itself after `{rollback_seconds}` and print its id (NetworkManager `CheckpointCreate` through `gdbus`, flags 3: destroy older ones, delete new connections on rollback; FreeBSD: copies of `rc.conf`/`resolvconf.conf` and a `daemon(8)` timer) |
 | `checkpoint_destroy` / `checkpoint_rollback` | Keep the change made since `{checkpoint}`, or undo it now |
-| `apply_config` | Apply pending network configuration |
-| `get_interface_details` | Read details of one interface |
 
 ### `packages`
 
 | Key | Command |
 |-----|---------|
-| `update` | Refresh package index |
+| `update_cache` | Refresh the package index |
 | `install` | Install packages (space-separated `{packages}`) |
-| `remove` | Remove packages |
-| `list_installed` | List installed packages |
+| `remove` / `purge` / `autoremove` | Remove packages, with their configuration, or the dependencies nothing needs any more |
+| `upgrade` | Upgrade every package |
 | `list_updatable` | List packages with available updates |
-| `check_installed` | Check if a specific package is installed |
+| `search` / `show` | Look a package up in the index |
 | `module_search` | Community modules the local package index offers: `name<TAB>version<TAB>description` per line |
 | `module_installed` | Community modules installed, same format |
 | `module_remove` | Remove a community module's package (`{package_name}`) |
@@ -164,20 +162,12 @@ one), and a `module_pattern` that leaves the init's suffix out of the id.
 
 | Key | Command |
 |-----|---------|
-| `list_pools` | List all pools with health/size columns |
-| `list_datasets` | List all datasets |
-| `list_snapshots` | List all snapshots |
-| `create_snapshot` | Create a snapshot |
-| `destroy_snapshot` | Destroy a snapshot |
-| `rollback_snapshot` | Roll back a dataset to a snapshot |
-| `get_pool_status` | Verbose pool status |
-| `create_pool_raidz1` | Create RAIDZ1 pool |
-| `create_pool_raidz2` | Create RAIDZ2 pool |
-| `create_pool_mirror` | Create mirror pool |
-| `create_pool_single` | Create single-disk pool |
-| `set_compression` | Set dataset compression algorithm |
-| `create_dataset` | Create a new dataset |
-| `set_quota` | Set dataset quota |
+| `pool_list` / `pool_status` | `zpool list` with health and size columns / `zpool status` of a pool |
+| `pool_create` | `zpool create` with the layout (`{vdevs}`, a `multi_args` built by `freedomnas.pools.vdev_spec`) and the properties chosen in the form |
+| `pool_import` / `pool_export` | Import a pool by name / export it |
+| `dataset_create`, `dataset_destroy`, `dataset_get`, `dataset_get_property`, `dataset_set` | Datasets: create, destroy, read properties, set one |
+| `snapshot_create`, `snapshot_create_recursive`, `snapshot_destroy`, `snapshot_rollback`, `snapshot_clone` | Snapshots: create (also recursively), destroy, roll back, clone |
+| `mount_dataset`, `mount_dataset_at`, `unmount_dataset`, `unmount_at`, `mount_pool` | Mount and unmount datasets and pools |
 | `pool_create_encrypted` | Create a pool with ZFS native encryption (`-O encryption=aes-256-gcm -O keyformat=raw -O keylocation=prompt`): the raw key arrives on stdin |
 | `pool_keystatus` | Read a pool's `keystatus` property (`available`/`unavailable`/`-`) |
 | `unload_key` | Unload a pool's encryption key |
@@ -311,11 +301,11 @@ account removes it from Samba first.
 |-----|------------|-------------|
 | `config_file` | string | Path to `/etc/exports` |
 | `nfs_service` | string | NFS server service name |
-| `add_export` | command | Append entry to `/etc/exports` |
-| `remove_export` | command | Remove entry from `/etc/exports` |
-| `reload_exports` | command | Reload export table (`exportfs -ra`; FreeBSD has no `exportfs`: `service mountd onereload`) |
-| `list_exports` | command | List current exports |
-| `check_export` | command | Verify export availability |
+| `export_add` | command | Append the share's line to the exports file |
+| `export_remove` | command | Remove the share's line from the exports file |
+| `exportfs_reload` | command | Reload the export table (`exportfs -ra`; FreeBSD has no `exportfs`: `service mountd onereload`) |
+| `export_list` | command | The lines of the exports file |
+| `exportfs_list` | command | What the NFS server exports now |
 | `default_options` | string | A share's options when none are given: `rw,sync,no_subtree_check` (Linux); empty on FreeBSD, whose exports(5) shares no option names with Linux and maps a client's root to `nobody` by default |
 | `owner_options` | template | Appended to a share's options to map every client user onto its owner: `,all_squash,anonuid={uid},anongid={gid}` (Linux), `,mapall={owner}` (FreeBSD) |
 
@@ -343,8 +333,7 @@ port's `samba_server` script, which runs nmbd and smbd.
 
 | Key | Command |
 |-----|---------|
-| `hostname_get` | Read current hostname |
-| `hostname_set` | Set hostname |
+| `hostname_set` | Set hostname (`network.hostname_get` reads it) |
 | `ssh_service` | Not a command: the name of the SSH service (`ssh` on Debian, `sshd` elsewhere), which the installer disables and `/api/system/ssh` turns on and off |
 | `console` | Not a command: the system console (`/dev/console`), where `unlock-pools` says on which console to type the passphrase |
 | `unlock_tty` | Not a command: the console of its own on which `unlock-pools --console` asks for a pool's Master Passphrase, one no login prompt reads (`/dev/tty12`; FreeBSD `/dev/ttyv8`, `off` in `/etc/ttys`) |
@@ -352,11 +341,11 @@ port's `samba_server` script, which runs nmbd and smbd.
 | `unlock_tty_show` / `unlock_tty_back` | Bring the unlock console to the front, then the first one again (`chvt 12` / `chvt 1`; FreeBSD `vidcontrol -s 9 < /dev/ttyv0` / `vidcontrol -s 1 < /dev/ttyv0`). Debian gets `chvt` from `kbd`, in its core packages |
 | `timezone_get` | Read current timezone |
 | `timezone_set` | Set timezone |
-| `timezone_list` | List available timezones |
 | `reboot` | Reboot the system |
 | `shutdown` | Power off the system |
-| `get_uptime` | Read uptime |
-| `get_os_info` | Read OS identification |
+| `uptime`, `uname`, `cpu_info`, `memory_info`, `df`, `mount_list`, `dmesg` | What the dashboard and the System page show |
+| `disk_list`, `disk_partitions` | The disks and their partitions |
+| `ssh_host_key_dir` | Not a command: where the SSH host keys live |
 
 ### `power_button`
 
@@ -381,8 +370,7 @@ the rule when it is missing or different, enables the service and starts it
 | Key | Command |
 |-----|---------|
 | `run_topgrade` | Run Topgrade with FreedomNAS config, `--yes`, `--disable self_update` and all: stdin is `/dev/null`, so a prompt is a failed update |
-| `list_updatable` | Count pending updates |
-| `check_topgrade` | Verify Topgrade is installed |
+| `topgrade_config` | Not a command: where `topgrade.toml` is written |
 | `be_update` | FreeBSD: the commands that install an update into the boot environment mounted at `{root}` (a system not yet on pkgbase is converted first, as `pkgbasify` does it: the matching `FreeBSD-set-*` registered with `--register-only`, then installed with `-f` so pkg merges the local changes into the configuration files; then `pkg -c {root} upgrade`, base and packages together), run one after the other in place of Topgrade |
 
 ### `bootloader`: boot environments (FreeBSD)

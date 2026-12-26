@@ -87,7 +87,8 @@ is no LUKS-style multi-keyslot mechanism built into ZFS itself. `keymgmt.py`
 works around this by generating its own random 32-byte raw ZFS key (never
 stored in the clear) and keeping **two independently-wrapped copies** of it in
 a keyslot file outside the encrypted pool, at
-`/etc/freedomnas/keyslots/<pool>.json`, so it is readable before the pool
+`<config_dir>/keyslots/<pool>.json` (`/etc/freedomnas`, `/usr/local/etc/freedomnas`
+on FreeBSD), so it is readable before the pool
 unlocks. The same slots are also recorded on the pool, in the ZFS user
 property `org.freedomnas:keyslots` (properties are not encrypted), so the
 pool can be unlocked on another system or after the boot disk is lost —

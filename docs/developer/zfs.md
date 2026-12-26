@@ -251,7 +251,8 @@ which:
    engine — the key goes to `zpool create … -O keylocation=prompt` on its
    standard input, never to a file or a process argument.
 2. Wraps that same raw key **twice**, into two independent keyslots at
-   `/etc/freedomnas/keyslots/<pool>.json`: once with the operator's Master
+   `<config_dir>/keyslots/<pool>.json` (and the pool property
+   `org.freedomnas:keyslots`): once with the operator's Master
    Passphrase, once with a freshly generated random USB key. Wrapping is
    `scrypt` (KDF) + `AES-256-GCM` (AEAD) via `cryptography.hazmat.primitives
    .ciphers.aead.AESGCM` — the stdlib has no AES, so `cryptography>=41.0` is
