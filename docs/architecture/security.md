@@ -92,7 +92,12 @@ unlocks. The same slots are also recorded on the pool, in the ZFS user
 property `org.freedomnas:keyslots` (properties are not encrypted), so the
 pool can be unlocked on another system or after the boot disk is lost —
 at the cost of letting whoever holds the data disks alone attempt the
-Master Passphrase offline against scrypt. See
+Master Passphrase offline against scrypt. The boot-time unlock uses that
+copy when the system has no keyslot file for the pool (a reinstall, a restore
+from the data pool, a pool brought from another NAS), then keeps it as this
+system's file: before 2026-12-26 it looked only at the file, so after a
+restore an encrypted data pool stayed locked even with its USB key plugged in
+(found by the unmodified-image test, blocker 8). See
 [Encrypted Pools](../developer/zfs.md#encrypted-pools).
 
 | Slot | Wrapped by | Delivered via |
