@@ -178,16 +178,15 @@ one), and a `module_pattern` that leaves the init's suffix out of the id.
 | `set_compression` | Set dataset compression algorithm |
 | `create_dataset` | Create a new dataset |
 | `set_quota` | Set dataset quota |
-| `pool_create_encrypted` | Create a pool with ZFS native encryption (`-O encryption=aes-256-gcm -O keyformat=raw -O keylocation=file://{keyfile_path}`) |
+| `pool_create_encrypted` | Create a pool with ZFS native encryption (`-O encryption=aes-256-gcm -O keyformat=raw -O keylocation=prompt`): the raw key arrives on stdin |
 | `pool_keystatus` | Read a pool's `keystatus` property (`available`/`unavailable`/`-`) |
-| `load_key_file` | Load a raw key from a file into the pool (`zfs load-key -L file://{keyfile_path} {pool_name}`) |
 | `unload_key` | Unload a pool's encryption key |
 | `mount_all` | `zfs mount -a` — mount all datasets whose keys are loaded |
 | `pool_importable` | `zpool import` (Linux: `-d /dev/disk/by-id`) — the pools that can be imported |
 | `pool_import_inspect` | Import by id read-only, unmounted, under a temporary name, `{force}` is `-f` or empty |
 | `pool_import_id` | Import by id under `{pool_name}`, unmounted |
 | `dataset_tree` | `zfs get -rHp` of mountpoint, canmount, encryption, encryptionroot, keyformat, keystatus, used |
-| `load_key_prompt` | `zfs load-key -L prompt {dataset}`, the passphrase on stdin |
+| `load_key_prompt` | `zfs load-key -L prompt {dataset}`: the passphrase (a passphrase-encrypted dataset) or the raw key unwrapped from a keyslot, on stdin |
 | `mount_pool_auto` | Mount a pool's datasets with `canmount=on`, a real mountpoint and not mounted yet |
 | `dataset_inherit` | `zfs inherit {property} {dataset}` |
 | `dataset_create_with` | `zfs create {options} {dataset}` — `options` is a `multi_args` of `-o k=v` pairs, built only from validated values |
@@ -220,28 +219,31 @@ one), and a `module_pattern` that leaves the init's suffix out of the id.
 | `arc_stats` | ARC counters: `cat /proc/spl/kstat/zfs/arcstats` on Linux, `sysctl -q kstat.zfs.misc.arcstats` on FreeBSD |
 | `userspace`, `groupspace` | `zfs userspace|groupspace -Hp -o type,name,used,quota,objused,objquota {dataset}` |
 
-The `pool_create_encrypted`/`pool_keystatus`/`load_key_file`/`unload_key`/
+The `pool_create_encrypted`/`pool_keystatus`/`load_key_prompt`/`unload_key`/
 `mount_all` actions back the ZFS pool encryption feature: independent
 USB and Master Passphrase unlock factors managed by
 `freedomnas.keymgmt` (`KeyslotStore`, `PoolUnlocker`, `PoolProvisioner`).
-The raw ZFS key is always unwrapped in Python first — it is never handed
-to `zfs load-key` as a passphrase directly.
+The raw ZFS key is always unwrapped in Python first and handed to
+`zfs load-key -L prompt` (and to `pool_create_encrypted`) on stdin, never
+through a file.
 
 ### `media`
 
 Removable-media handling for the USB zero-touch unlock path
 (`freedomnas.keymgmt.PoolUnlocker`/`PoolProvisioner`). Enumeration and
-mount/unmount are OS-specific: Debian/Arch use `lsblk`+`mount`, FreeBSD uses
-`camcontrol devlist -v`+`mount -t msdosfs` (untested on real FreeBSD
-hardware, since FreeBSD's `mount` does not autodetect filesystem type).
-Deciding which device might hold a `freedomnas.key` file, trying each in
-turn, and mounting/unmounting are all handled in Python — never branched on
-inside the profile.
+mount/unmount are OS-specific: Linux uses `lsblk`+`mount`, FreeBSD
+`camcontrol devlist -v`+`mount -t msdosfs` (FreeBSD's `mount` does not
+detect the filesystem type). `list_removable` prints the same thing on every
+edition, one partition path a line, so the Python reads no edition's format
+(until 2026-12-26 it parsed `lsblk`'s columns, and on FreeBSD found no stick
+at all). Trying each partition for a `freedomnas.key` and
+mounting/unmounting are handled in Python.
 
 | Key | Command |
 |-----|---------|
-| `list_removable` | List removable devices (Debian/Arch: `lsblk -rno NAME,RM,TYPE`; FreeBSD: `camcontrol devlist -v`) |
-| `mount_ro` | Mount a device read-only (`noexec,nosuid,nodev` where supported) |
+| `list_removable` | The partitions of removable devices, or a removable disk formatted without a partition table (a "superfloppy" stick), one `/dev/…` path a line (Linux: `lsblk -rnpo NAME,RM,TYPE,FSTYPE` with `RM=1` and `TYPE=part`, or `TYPE=disk` with a filesystem; FreeBSD: the `daN` disks `camcontrol devlist -v` shows behind `umass`, their `p*`/`s*` partitions, or the disk itself when it has none) |
+| `key_mountpoint` | A value, not a command: where a key stick is mounted, inside `run_dir` (`/run/freedomnas/usbkey`, `/var/run/freedomnas/usbkey` on FreeBSD) |
+| `mount_ro` | Mount a device read-only, `noexec,nosuid` (and `nodev` on Linux) |
 | `mount_rw` | Mount a device writable — used only when provisioning a new `freedomnas.key` |
 | `unmount` | `umount {mountpoint}` |
 | `list_devices` | Disks and partitions for the pool form, in `lsblk -P` form (`NAME`, `PKNAME`, `SIZE` in bytes, `TYPE`, `FSTYPE`, `MOUNTPOINT`, `MODEL`, `PARTTYPE`) on every edition: Linux runs `lsblk`; FreeBSD builds the same lines from `diskinfo`, `geom disk list`, `gpart show -p`, `fstyp`, `zdb -l`, `zpool status -P`, `mount -p` and `swapctl -l`, so a disk of an imported or exported pool, or one holding a mounted or swap partition, shows as in use |
@@ -344,6 +346,10 @@ port's `samba_server` script, which runs nmbd and smbd.
 | `hostname_get` | Read current hostname |
 | `hostname_set` | Set hostname |
 | `ssh_service` | Not a command: the name of the SSH service (`ssh` on Debian, `sshd` elsewhere), which the installer disables and `/api/system/ssh` turns on and off |
+| `console` | Not a command: the system console (`/dev/console`), where `unlock-pools` says on which console to type the passphrase |
+| `unlock_tty` | Not a command: the console of its own on which `unlock-pools --console` asks for a pool's Master Passphrase, one no login prompt reads (`/dev/tty12`; FreeBSD `/dev/ttyv8`, `off` in `/etc/ttys`) |
+| `unlock_tty_keys` | Not a command: the keys that bring that console to the front by hand (`Alt+F12`, `Alt+F9`) |
+| `unlock_tty_show` / `unlock_tty_back` | Bring the unlock console to the front, then the first one again (`chvt 12` / `chvt 1`; FreeBSD `vidcontrol -s 9 < /dev/ttyv0` / `vidcontrol -s 1 < /dev/ttyv0`). Debian gets `chvt` from `kbd`, in its core packages |
 | `timezone_get` | Read current timezone |
 | `timezone_set` | Set timezone |
 | `timezone_list` | List available timezones |

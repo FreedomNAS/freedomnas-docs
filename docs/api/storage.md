@@ -351,7 +351,13 @@ already there — and comes back in `warnings`.
 ## `GET /api/storage/usb-devices`
 
 The partitions of removable devices, where a pool's `freedomnas.key` can be
-written (`media.list_removable`):
+written: `media.list_removable` prints them one path a line on every edition
+(Linux: `lsblk` with `RM=1` and `TYPE=part`, or a removable disk with a
+filesystem and no partitions; FreeBSD: the partitions of the disks behind
+`umass`, from `camcontrol devlist -v`, or the disk itself when it has none).
+Verified 2026-12-26 in a Debian 13 and a FreeBSD 15.2 VM with a USB stick
+formatted FAT without partitions: pool created, unlocked at boot by the
+stick and, without it, by the Master Passphrase:
 
 ```json
 { "devices": ["/dev/sdh1"] }
@@ -949,7 +955,7 @@ message.
 
 Each transfer is a job in `freedomnas.replication`, run in a thread. The
 pipelines are the profile's: they write the shell's PID and the `zfs send -vP`
-progress lines into `/run/freedomnas/replication/<id>.pid|.progress`, which is
+progress lines into `<paths.run_dir>/replication/<id>.pid|.progress` (`/run/freedomnas`, `/var/run/freedomnas` on FreeBSD), which is
 how a job reports its progress and how it is cancelled
 (`zfs.replication_cancel`, `pkill -INT -P {pid}`). Jobs live in the WebUI
 process: they are listed until it restarts.

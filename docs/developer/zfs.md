@@ -248,9 +248,8 @@ go through `freedomnas.keymgmt.PoolProvisioner.create_encrypted_pool(...)`,
 which:
 
 1. Generates a random 32-byte raw ZFS key and creates the pool via the
-   engine — the key is written only to a `0600` tmpfs file under
-   `/run/freedomnas/` referenced by `-L file://...`, never passed as a
-   process argument.
+   engine — the key goes to `zpool create … -O keylocation=prompt` on its
+   standard input, never to a file or a process argument.
 2. Wraps that same raw key **twice**, into two independent keyslots at
    `/etc/freedomnas/keyslots/<pool>.json`: once with the operator's Master
    Passphrase, once with a freshly generated random USB key. Wrapping is
@@ -291,7 +290,7 @@ unlock methods its slots allow: the USB key plugged into the NAS
 (`PoolUnlocker.find_usb_key`), the `freedomnas.key` file uploaded from the
 browser (its bytes, base64, in `keyslot_unlock.key`), or the Master
 Passphrase. The key is unwrapped on the server and loaded with
-`keymgmt.load_raw_key` (tmpfs file, shredded). After the import,
+`keymgmt.load_raw_key` (`zfs load-key -L prompt`, the key on stdin). After the import,
 `keymgmt.adopt_keyslots` writes the slots to this system's keyslot
 directory under the pool's new name — never over an existing file — so the
 boot-time unlock works for the pool from then on.
@@ -302,7 +301,9 @@ import -a -N -f` and before the disaster-recovery `reconcile` call — a pool
 must be unlocked before its datasets can mount). It tries the USB key first
 (scans removable partitions via the `media` profile category for a
 `freedomnas.key` file, mounts read-only), then falls back to a TTY
-passphrase prompt on `/dev/console` (local echo disabled), retrying for up
+passphrase prompt on the edition's unlock console (`--console`: the OS
+profile's `system.unlock_tty`, brought to the front; see
+[Security](../architecture/security.md)) (local echo disabled), retrying for up
 to `--tty-timeout` seconds (default 300). If nobody answers in time,
 `unlock-pools` **fails open**: it logs a warning and returns non-zero, but
 boot continues to the WebUI with the pool left locked, rather than blocking

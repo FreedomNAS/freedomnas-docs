@@ -98,7 +98,7 @@ Master Passphrase offline against scrypt. See
 | Slot | Wrapped by | Delivered via |
 |------|-----------|----------------|
 | `usb` | The byte content of a `freedomnas.key` file | Removable media, scanned via the `media` profile category |
-| `passphrase` | The operator's Master Passphrase | TTY prompt on `/dev/console`, tried only if no USB key matches |
+| `passphrase` | The operator's Master Passphrase | TTY prompt on the edition's unlock console (`/dev/tty12`, FreeBSD `/dev/ttyv8`), tried only if no USB key matches |
 
 Each slot has its own random salt and AES-256-GCM nonce. Wrapping derives a
 key-encryption-key with `hashlib.scrypt` and encrypts/decrypts the raw key
@@ -110,7 +110,19 @@ exposes the other slot or the pool key.
 
 At boot, `PoolUnlocker` (invoked by `python -m freedomnas unlock-pools` from
 `firstboot.sh`) tries the USB slot first and falls back to the passphrase
-slot only if no USB key matches. The passphrase prompt disables local echo
+slot only if no USB key matches. The passphrase is asked on a console of
+its own (`unlock-pools --console`: the OS profile's `system.unlock_tty`,
+`/dev/tty12` on Linux, `/dev/ttyv8` on FreeBSD), which `unlock-pools` opens,
+brings to the front (`system.unlock_tty_show`: `chvt 12`, `vidcontrol -s 9`;
+FreeBSD's vt refuses to switch to a console nobody has opened) and leaves
+again once it is done (`unlock_tty_back`); the system console says where to
+type (`Alt+F12`, `Alt+F9`), for a system that cannot switch by itself (a
+Debian installed before `kbd`, which brings `chvt`, joined its packages).
+Until 2026-12-26 the prompt was on `/dev/console`, the console a login
+prompt also reads: on Debian the keys went half to `login:` and half to the
+prompt, and the pool could not be unlocked at the console. A `firstboot.sh`
+whose core is older than `--console` (exit code 2) falls back to
+`--tty /dev/console`. The prompt disables local echo
 and retries for up to `--tty-timeout` seconds (default 300). If nobody
 answers in time, `unlock-pools` **fails open**: it logs a warning and returns
 non-zero, but `firstboot.sh` still boots the WebUI rather than blocking
@@ -122,16 +134,22 @@ not: with nobody at the console the read never returned, and a headless
 appliance with a locked pool and no USB key stopped at `unlock-pools` for
 good. `test_tty_unlock_gives_up_when_nobody_answers` guards it.
 
-**Key material.** Key files are written until every byte is out — a short
-`write()` would leave a different key behind — and shredding unlinks the
-file even when the overwrite fails.
+**Key material.** The unwrapped raw key is never written to a file: it
+reaches `zfs` only on its standard input, as bytes (`zfs load-key -L prompt`
+for an unlock, `zpool create … -O keylocation=prompt` for a new pool;
+`engine.execute_with_stdin` accepts bytes for it). A pipe is kernel memory,
+read once; argv and the log carry only the command. Until 2026-12-26 the key
+went to a `0600` file in the runtime directory, read by `-L file://…` and
+then shredded: on FreeBSD that directory (`/var/run`) is on the ZFS root
+disk, where a deleted file can survive in old blocks and in snapshots.
+Errors carry zfs's stderr, never the key (`test_keymgmt.py` checks that the
+key is in no argument and in no file).
 
-Secret material for the passphrase path never appears in argv or a
-subprocess pipe. The only place the unwrapped raw key ever touches disk is a
-`0600` file under `/run/freedomnas/` (tmpfs), written just long enough for
-`zfs load-key -L file://...` to read it, then overwritten with random bytes
-and unlinked (shredded) immediately afterward — on both the unlock path and
-the pool-provisioning path used by `/api/setup/initialize`.
+The key stick is mounted at the storage profile's `media.key_mountpoint`,
+inside the edition's `run_dir` (`/run/freedomnas/usbkey`,
+`/var/run/freedomnas/usbkey` on FreeBSD), a `0700` directory; the
+`freedomnas.key` file written there is written until every byte is out — a
+short `write()` would leave a different key behind.
 
 ## Sessions, PAM underneath
 
@@ -301,7 +319,7 @@ shows Topgrade output — it cannot be used as an interactive shell. See
 | Export injection into `/etc/exports` | NFS path, hosts and options must each be one word; the line is written by the profile's `nfs.export_add`, never by the WebUI |
 | Password exposure in logs/ps | `execute_with_stdin()` for all password operations |
 | Config file reading by non-root | `0o600` permissions on `config.yaml` |
-| Encrypted pool key exposure | Two independently-wrapped keyslots (scrypt + AES-256-GCM), on the boot device and as a property of the pool; raw key only ever touches a transient `0600` tmpfs file, shredded immediately after use |
+| Encrypted pool key exposure | Two independently-wrapped keyslots (scrypt + AES-256-GCM), on the boot device and as a property of the pool; raw key only ever reaches zfs on its standard input, never a file |
 | Unauthorized API access | Server-side sessions (15 min idle, 2 h at most) or Basic checked by PAM on all non-exempt routes; administrator group required; the session or first-frame auth on the updates WebSocket; on the local socket the kernel's peer uid instead of a password, with the same administrator check |
 | Browser-cached credentials (CSRF) | The session cookie is `SameSite=Strict`, so no other site's page sends it; 401 announces `WWW-Authenticate: FreedomNAS`, which no browser answers with its own dialog, so a password never enters the browser's automatic auth cache |
 | OS command hardcoding | All commands in JSON profiles — no commands in Python |
