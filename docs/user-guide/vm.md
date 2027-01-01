@@ -11,7 +11,8 @@ with KVM on Linux and NVMM on FreeBSD. The page is at the Advanced level.
     stable and works fully. Its source is the `freedomnas-vm` git repository.
 
 !!! warning "Still in development"
-    There is no passthrough yet. Windows guests have not been tested yet.
+    There is no passthrough yet. Windows 11 has been installed and used on
+    FreeBSD; on a mechanical disk it is very slow.
 
 ## Set up
 
