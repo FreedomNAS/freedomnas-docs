@@ -133,6 +133,7 @@ nav:
     - Git & GitHub: developer/git.md
     - AI Assistant Constraints: developer/ai-constraints.md
     - Open Items: developer/open-items.md
+  - Project Website: https://freedomnas.github.io/
 
 plugins:
   - search

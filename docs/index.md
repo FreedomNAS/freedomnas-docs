@@ -10,6 +10,8 @@ other UNIX-like system — without code modifications.
     The [Quick Start](getting-started/quick-start.md) takes you from an empty
     computer to shared folders on your network in seven plain steps.
 
+The project website is at [freedomnas.github.io](https://freedomnas.github.io/).
+
 ---
 
 ## Core Principle
